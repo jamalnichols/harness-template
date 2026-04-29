@@ -170,6 +170,7 @@ $failures
 - Run \`scripts/agent/release-check.sh\` before claiming completion.
 
 ## Inspect first
+- docs/agent/README.md
 - feature_list.json
 - docs/agent/exec-plans/active/current.md
 - docs/agent/SLICE_VALIDATION.md

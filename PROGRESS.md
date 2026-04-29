@@ -139,3 +139,35 @@ Add a small local command that turns raw Codex/LangSmith hook JSONL telemetry in
 
 ### Next steps
 - Optional later improvement: add `--since`, `--list-sessions`, or an LLM-backed `--explain` mode if deterministic summaries prove useful.
+
+## 2026-04-29 — Added docs/agent lifecycle router
+
+### Goal
+Make it clear how Codex knows when to read and write each `docs/agent` artifact, instead of leaving the folder to look like disconnected Markdown files.
+
+### Starting checks
+- Progress notes read: yes, reviewed `PROGRESS.md`.
+- Recent git log checked: yes, current HEAD was `c38ca54 Add local telemetry summary command`.
+- Dev-server smoke test: not applicable; this is a harness-template repo with no package/app markers and no configured startup command.
+- Current branch/status: `main`; existing unrelated local `.codex/config.toml` change left untouched.
+- Subagents evaluated/used: evaluated; not used because this was one bounded documentation/routing slice with no parallel risk reduction.
+
+### Completed
+- Added `docs/agent/README.md` as the lifecycle router for when each agent artifact is read or written.
+- Updated `AGENTS.md` startup instructions and source-of-truth map to point agents at the lifecycle router.
+- Updated root `README.md`, `scripts/agent/doctor.sh`, and `scripts/agent/context-pack.sh` so the router is visible in setup, validation, and restart context.
+
+### Validation status
+- PASS: `./init.sh`.
+- PASS: `scripts/agent/release-check.sh`.
+- PASS: `git diff --check`.
+- WARN: starter placeholders remain by design in template docs and feature list.
+- WARN: no package/app markers or startup command; dev-server/browser smoke not applicable.
+- WARN: `gitleaks` is not installed; security gate used lightweight fallback scan.
+
+### Notes / gotchas
+- The harness still relies on Codex respecting `AGENTS.md`; Markdown files are inert unless routed by instructions, generated context, scripts, or hooks.
+- `.codex/config.toml` still has an unrelated uncommitted local change and should not be swept into this commit.
+
+### Next steps
+- When the template is copied into a real app, fill the product/architecture/reliability placeholders and regenerate `docs/agent/CONTEXT_PACK.md`.

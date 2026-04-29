@@ -17,6 +17,7 @@ scripts/agent/sync-global-agents.sh
 
 ## Fill in first
 
+- `docs/agent/README.md` explains when each `docs/agent` file is read or written
 - `feature_list.json`
 - `docs/agent/PRODUCT_BRIEF.md`
 - `docs/agent/ARCHITECTURE.md`
