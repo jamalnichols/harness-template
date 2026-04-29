@@ -213,3 +213,45 @@ Remove all PreToolUse hooks and stop using PostToolUse for live validation/noisy
 
 ### Next steps
 - If command-level telemetry is needed for a short debugging session, temporarily re-enable per-tool telemetry in a separate, explicit change.
+
+## 2026-04-29 — Renamed recurring startup command to start-session
+
+### Goal
+Remove the misleading root `init.sh` startup path and make the repeatable harness session check explicitly named `scripts/agent/start-session.sh`.
+
+### Starting checks
+- Progress notes read: yes, reviewed `PROGRESS.md`.
+- Recent git log checked: yes, current HEAD was `d739966 Quiet per-tool hooks`.
+- Dev-server smoke test: not applicable; this is a harness-template repo with no package/app markers and no configured startup command.
+- Current branch/status: `main`; existing unrelated local `.codex/config.toml` change left untouched.
+- Subagents evaluated/used: evaluated; not used because this was one bounded command/docs rename with sequential verification.
+
+### Completed
+- Renamed `init.sh` to `scripts/agent/start-session.sh` and updated the script wording from “Harness init” to “Harness session start.”
+- Updated startup references in `AGENTS.md`, `README.md`, `docs/agent/README.md`, and `docs/agent/RELIABILITY.md`.
+- Updated `scripts/agent/doctor.sh` to require `scripts/agent/start-session.sh` instead of root `init.sh`.
+- Updated `scripts/agent/telemetry-summary.py` verification-command detection to use `scripts/agent/start-session.sh`.
+- Tightened active-plan placeholder detection in `scripts/agent/preflight.sh` and `scripts/agent/release-check.sh` so Markdown checkboxes no longer look like starter placeholders.
+- Recorded the durable command-name decision in `docs/agent/DECISIONS.md`, evidence in `docs/agent/QUALITY_EVIDENCE.md`, and the completed plan in `docs/agent/exec-plans/completed/2026-04-29-start-session-command.md`.
+- Reset `docs/agent/exec-plans/active/current.md` back to the starter template after archiving the plan.
+
+### Validation status
+- PASS: refined slice validation command with explicit scope boundaries.
+- PASS: `bash -n scripts/agent/start-session.sh scripts/agent/*.sh tests/hooks/run.sh`.
+- PASS: `scripts/agent/start-session.sh`.
+- PASS: `scripts/agent/release-check.sh`.
+- PASS: `git diff --check`.
+- PASS: active-reference grep found no `./init.sh` or `init.sh` references in active startup docs/scripts.
+- PASS: temp-copy smoke outside this repo: copied template to `/tmp/harness-start-session-smoke.2LFwGr`, restored unrelated `.codex/config.toml`, initialized git, ran `scripts/agent/sync-global-agents.sh`, then ran `scripts/agent/start-session.sh`.
+- PASS: read-only `codex exec --ephemeral` from the temp copy confirmed AGENTS points to `scripts/agent/start-session.sh` and does not require root `init.sh`.
+- WARN: starter placeholders remain by design in template docs and feature list.
+- WARN: no package/app markers or startup command; dev-server/browser smoke not applicable.
+- WARN: `gitleaks` is not installed; security gate used lightweight fallback scan.
+
+### Notes / gotchas
+- `scripts/agent/validate-slice.sh` treats the word `session` as high risk because of auth/session use cases; the refined request passed once scope and non-goals were explicit.
+- Historical progress notes and completed plans still mention `./init.sh`; those are not active startup instructions and were not rewritten.
+- `.codex/config.toml` still has an unrelated uncommitted local change and should not be swept into this commit.
+
+### Next steps
+- Add a dedicated one-time bootstrap command only if future setup diverges materially from repeatable session startup.

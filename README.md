@@ -8,9 +8,9 @@ From the target repo root:
 
 ```sh
 cp -R /path/to/harness-template/. .
-chmod +x init.sh scripts/agent/*.sh .codex/hooks/turn_complete.py
+chmod +x scripts/agent/*.sh .codex/hooks/turn_complete.py
 scripts/agent/sync-global-agents.sh
-./init.sh
+scripts/agent/start-session.sh
 ```
 
 `sync-global-agents.sh` refreshes the repo-local `.codex/agents/` snapshot from your canonical global agents in `~/.codex/agents/`.
@@ -30,7 +30,7 @@ scripts/agent/sync-global-agents.sh
 ## Default loop
 
 ```text
-Start → init.sh → slice validation → feature + active plan
+Start → start-session.sh → slice validation → feature + active plan
 → subagent/decision decision → context pack → implement one slice
 → test/security/browser/mobile gates → review agents when useful
 → release check → progress update → commit
@@ -39,7 +39,7 @@ Start → init.sh → slice validation → feature + active plan
 ## Core commands
 
 ```sh
-./init.sh
+scripts/agent/start-session.sh
 scripts/agent/doctor.sh
 scripts/agent/state-check.py
 scripts/agent/context-pack.sh

@@ -11,10 +11,10 @@ exists() { [[ -e "$1" ]]; }
 missing=0
 
 required=(
-  "AGENTS.md" "PROGRESS.md" "feature_list.json" "init.sh" "HARNESS_VERSION" "tests/hooks/run.sh"
+  "AGENTS.md" "PROGRESS.md" "feature_list.json" "HARNESS_VERSION" "tests/hooks/run.sh"
   "docs/agent/README.md" "docs/agent/PRODUCT_BRIEF.md" "docs/agent/ARCHITECTURE.md" "docs/agent/PLANS.md" "docs/agent/RELIABILITY.md" "docs/agent/SLICE_VALIDATION.md" "docs/agent/DECISIONS.md"
   "docs/agent/exec-plans/active/current.md" "docs/agent/RELEASE_CHECKLIST.md" "docs/agent/FAILURE_LOG.md" "docs/agent/SUBAGENT_COLLECTION.md"
-  "scripts/agent/state-check.py" "scripts/agent/validate-slice.sh" "scripts/agent/context-pack.sh" "scripts/agent/sync-global-agents.sh"
+  "scripts/agent/state-check.py" "scripts/agent/validate-slice.sh" "scripts/agent/context-pack.sh" "scripts/agent/sync-global-agents.sh" "scripts/agent/start-session.sh"
   "scripts/agent/preflight.sh" "scripts/agent/test-gate.sh" "scripts/agent/security-gate.sh" "scripts/agent/smoke-browser.sh"
   "scripts/agent/smoke-mobile.sh" "scripts/agent/progress-update.sh" "scripts/agent/release-check.sh" "scripts/agent/telemetry-summary.py" ".codex/hooks.json"
 )

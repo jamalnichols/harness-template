@@ -65,3 +65,21 @@ Do not update it for routine implementation details, temporary debugging notes, 
 - Future local telemetry summaries may have less command-level detail unless per-tool telemetry is re-enabled temporarily.
 
 **Related evidence**: `docs/agent/exec-plans/completed/2026-04-29-quiet-hooks.md`, `tests/hooks/run.sh`.
+
+### 2026-04-29 — Use start-session for recurring harness startup
+
+**Context**: The harness asked Codex to run `./init.sh` at the start of every meaningful session, but the user correctly pointed out that `init` implies a one-time clone/bootstrap step. The harness is still under construction and has no downstream consumers, so a breaking cleanup is acceptable.
+
+**Decision**: The canonical recurring startup command is `scripts/agent/start-session.sh`. Remove the root `init.sh` entrypoint from the template and route AGENTS/docs/gates to the new command.
+
+**Alternatives considered**:
+- Keep `init.sh`: preserves a familiar bootstrap name, but keeps confusing semantics.
+- Keep `init.sh` as a wrapper: useful for downstream compatibility, but unnecessary before the template has consumers.
+- Split into separate bootstrap and session scripts now: cleaner eventually, but no one-time bootstrap behavior currently exists beyond copy/sync/start checks.
+
+**Consequences**:
+- Startup language now matches behavior: a repeatable session health check, not one-time initialization.
+- New template copies run `scripts/agent/start-session.sh` after `sync-global-agents.sh`.
+- Future true bootstrap work can add a separate command if the template needs destructive or expensive first-time setup.
+
+**Related evidence**: `docs/agent/exec-plans/completed/2026-04-29-start-session-command.md`, `scripts/agent/start-session.sh`, `scripts/agent/release-check.sh`.

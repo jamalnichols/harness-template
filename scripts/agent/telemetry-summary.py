@@ -38,7 +38,7 @@ LEADING_FAILURE_PATTERNS = (
 )
 
 VERIFICATION_PATTERNS = (
-    "./init.sh",
+    "scripts/agent/start-session.sh",
     "scripts/agent/preflight.sh",
     "scripts/agent/test-gate.sh",
     "scripts/agent/security-gate.sh",

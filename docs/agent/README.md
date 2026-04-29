@@ -20,7 +20,7 @@ Read:
 - `docs/agent/exec-plans/active/current.md`
 - this file
 
-Then run `./init.sh` and check `git status --short`.
+Then run `scripts/agent/start-session.sh` and check `git status --short`.
 
 Write nothing yet unless the startup checks reveal a real failure that needs to
 be recorded.

@@ -7,7 +7,7 @@ This repo uses Codex to ship bounded, verified software slices. Keep chat dispos
 At the start of meaningful work:
 
 1. Read `PROGRESS.md`, recent `git log --oneline -5`, and `docs/agent/CONTEXT_PACK.md` if present.
-2. Run `./init.sh` unless the user explicitly says not to.
+2. Run `scripts/agent/start-session.sh` unless the user explicitly says not to.
 3. Inspect `docs/agent/README.md`, `feature_list.json`, and `docs/agent/exec-plans/active/current.md`.
 4. Check `git status --short` before editing.
 5. If the repo has an app and known dev command, run the lightest app-health or browser smoke check.

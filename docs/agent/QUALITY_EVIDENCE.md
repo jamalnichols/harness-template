@@ -76,3 +76,11 @@ Confidence must be demoted or marked with a known gap when any of these occur:
 - Evidence added: `tests/hooks/run.sh` asserts repo `hooks.json` has no PreToolUse/PostToolUse and keeps Stop validation.
 - Gaps opened: no hard hook-level destructive-command blocking; this is an intentional user-preference tradeoff.
 - Gaps closed: no after-every-tool PostToolUse false-positive failure logging.
+
+### 2026-04-29 start-session command rename
+
+- Changed: Renamed the recurring harness startup entrypoint from root `init.sh` to `scripts/agent/start-session.sh` and updated active docs/gates.
+- Evidence added: shell syntax check, `scripts/agent/start-session.sh`, `scripts/agent/release-check.sh`, active-reference grep, temp-copy smoke with `sync-global-agents.sh`, and read-only `codex exec --ephemeral` smoke from the copied template.
+- Gaps closed: startup command name now matches its repeatable session-check behavior.
+- Gaps opened: no separate one-time bootstrap script exists; current install remains copy + sync agents + start-session.
+- Follow-up: add a dedicated bootstrap command only if future first-time setup becomes materially different from session startup.

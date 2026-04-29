@@ -19,7 +19,7 @@ VERIFY_CMD="${VERIFY_CMD:-${HARNESS_VERIFY_CMD:-scripts/agent/preflight.sh && sc
 START_CMD="${START_CMD:-${HARNESS_START_CMD:-}}"
 
 cat <<EOFINFO
-==> Harness init
+==> Harness session start
 Working directory: $PWD
 
 Configure per repo with environment variables when needed:
@@ -42,7 +42,7 @@ if [[ -n "${START_CMD// }" ]]; then
   if [[ "${RUN_START_COMMAND:-0}" == "1" ]]; then
     run_cmd "Starting app" "$START_CMD"
   else
-    echo "Set RUN_START_COMMAND=1 to launch it from init.sh."
+    echo "Set RUN_START_COMMAND=1 to launch it from start-session.sh."
   fi
 else
   echo "==> Startup command not configured. Set START_CMD or HARNESS_START_CMD for this repo."

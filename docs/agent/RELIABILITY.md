@@ -5,7 +5,7 @@ This file tells Codex how to prove the project still works.
 ## Startup path
 
 ```sh
-./init.sh
+scripts/agent/start-session.sh
 ```
 
 Set these per repo when needed:

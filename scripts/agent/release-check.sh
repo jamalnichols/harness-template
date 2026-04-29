@@ -18,7 +18,7 @@ check "progress notes exist" "test -f PROGRESS.md"
 scripts/agent/state-check.py --release || FAIL=1
 
 if [[ -f "$PLAN" ]]; then
-  if grep -Eiq 'Plan status:\s*template|\[[^]]+\]' "$PLAN"; then
+  if grep -Eiq 'Plan status:\s*template|\[[[:alpha:]][^]]{2,80}\]|\bYYYY-MM-DD\b' "$PLAN"; then
     warn "active execution plan still contains starter placeholders."
   fi
 
