@@ -1,0 +1,1 @@
+{"last_assistant_message": "Here is how the auth middleware checks the session token: it reads the cookie, verifies the JWT signature, and rejects expired tokens. Want me to add a test for the expired-token path?"}

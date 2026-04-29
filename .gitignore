@@ -1,0 +1,9 @@
+
+
+#Ignore vscode AI rules
+.github/instructions/codacy.instructions.md
+
+# Generated local caches
+__pycache__/
+*.pyc
+.pytest_cache/

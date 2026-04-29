@@ -1,0 +1,61 @@
+# Active Execution Plan
+
+Plan status: template
+Feature ID: not tracked
+Product spec: not needed
+Last updated: YYYY-MM-DD
+
+## Slice validation
+Status: template
+Risk level: [low | medium | high]
+Notes: [Use `SLICE_VALIDATION.md`; pass means bounded enough to implement.]
+
+## User problem
+[Human problem or operational need.]
+
+## Desired behavior
+[One bounded behavior change.]
+
+## Scope
+
+In:
+- [Allowed files, surfaces, flows, or systems.]
+
+Out:
+- [Adjacent systems Codex must not touch.]
+
+## Risks and pause conditions
+- [Auth, payments, data, migrations, secrets, deploys, privacy, or architectural boundaries.]
+
+## Subagent plan
+Use subagents: no
+Reason: [Use `yes` only when roles reduce risk or context load.]
+Roles/scopes:
+- [none]
+
+## Decision log impact
+Decision update required: no
+Reason: [Update `DECISIONS.md` only when this creates durable product or technical direction.]
+
+## Implementation approach
+- [Smallest safe implementation step.]
+- [Test/supporting step if needed.]
+
+## Verification evidence required
+- [Command, browser flow, simulator check, or manual evidence.]
+
+## Evidence log
+- [Add dated command results, screenshots, browser/mobile notes, or explicit non-applicable checks.]
+
+## Quality evidence update
+Required: no
+Reason: [Update `QUALITY_EVIDENCE.md` only if this changes product/domain risk.]
+
+## Completion checklist
+- [ ] Slice validation is pass or documented refinement/blocker is resolved.
+- [ ] Diff matches this plan.
+- [ ] Feature state/evidence updated if tracked.
+- [ ] Decision log updated if required.
+- [ ] Verification evidence recorded.
+- [ ] `PROGRESS.md` updated.
+- [ ] Commit status clear.
