@@ -16,7 +16,7 @@ required=(
   "docs/agent/exec-plans/active/current.md" "docs/agent/RELEASE_CHECKLIST.md" "docs/agent/FAILURE_LOG.md" "docs/agent/SUBAGENT_COLLECTION.md"
   "scripts/agent/state-check.py" "scripts/agent/validate-slice.sh" "scripts/agent/context-pack.sh" "scripts/agent/sync-global-agents.sh"
   "scripts/agent/preflight.sh" "scripts/agent/test-gate.sh" "scripts/agent/security-gate.sh" "scripts/agent/smoke-browser.sh"
-  "scripts/agent/smoke-mobile.sh" "scripts/agent/progress-update.sh" "scripts/agent/release-check.sh" ".codex/hooks.json"
+  "scripts/agent/smoke-mobile.sh" "scripts/agent/progress-update.sh" "scripts/agent/release-check.sh" "scripts/agent/telemetry-summary.py" ".codex/hooks.json"
 )
 optional=(
   "docs/agent/FRONTEND.md" "docs/agent/product-specs/index.md" "docs/agent/product-specs/template.md"
@@ -71,7 +71,7 @@ for path in sorted((root / '.codex' / 'agents').glob('*.toml')):
     except Exception as exc: errors.append(f'{path}: TOML parse failed: {exc}'); continue
     for field in ('name', 'description', 'developer_instructions'):
         if not data.get(field): errors.append(f'{path}: missing required field {field}')
-for path in sorted((root / '.codex' / 'hooks').glob('*.py')):
+for path in sorted((root / '.codex' / 'hooks').glob('*.py')) + sorted((root / 'scripts' / 'agent').glob('*.py')):
     try: ast.parse(path.read_text())
     except Exception as exc: errors.append(f'{path}: Python syntax failed: {exc}')
 if errors:

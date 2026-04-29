@@ -134,6 +134,29 @@ else
 fi
 rm -rf "$SANDBOX2"
 
+# post_tool: successful gate followed by telemetry summary text must NOT append failure
+SANDBOX3="$(mktemp -d)"
+mkdir -p "$SANDBOX3/docs/agent"
+: > "$SANDBOX3/docs/agent/FAILURE_LOG.md"
+: > "$SANDBOX3/docs/agent/QUALITY_EVIDENCE.md"
+python3 -c "
+import json, sys
+sys.stdout.write(json.dumps({
+    'cwd': '$SANDBOX3',
+    'tool_name': 'Bash',
+    'tool_input': {'command': 'scripts/agent/test-gate.sh; scripts/agent/telemetry-summary.py'},
+    'tool_response': 'Test gate complete.\nCodex telemetry summary\nFailed commands\n- old red test — FAILED (\nFinal status\nneeds review: 1 failed command(s) detected\n'
+}))
+" | python3 "$HOOKS/post_tool.py" >/dev/null
+if [[ -s "$SANDBOX3/docs/agent/FAILURE_LOG.md" || -s "$SANDBOX3/docs/agent/QUALITY_EVIDENCE.md" ]]; then
+  echo "FAIL: post_tool wrongly appended on telemetry summary failure text" >&2
+  FAIL=$((FAIL+1))
+else
+  echo "PASS: post_tool ignores telemetry summary failure text after successful gate"
+  PASS=$((PASS+1))
+fi
+rm -rf "$SANDBOX3"
+
 echo
 echo "Hook tests: $PASS passed, $FAIL failed"
 exit "$FAIL"

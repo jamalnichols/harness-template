@@ -56,3 +56,15 @@ Confidence must be demoted or marked with a known gap when any of these occur:
 - Gaps closed:
 - Gaps opened:
 - Follow-up:
+
+### 2026-04-29 telemetry-summary TDD red/green
+
+- Trigger: expected TDD red recorded in `FAILURE_LOG.md` before `scripts/agent/telemetry-summary.py` existed.
+- Evidence added: `python3 tests/agent/test_telemetry_summary.py` now passes and is wired into `scripts/agent/test-gate.sh`.
+- Known gap: parser is deterministic and conservative; unusual command-output formats may need future patterns.
+
+### 2026-04-29 post-tool false-positive guard
+
+- Trigger: `post_tool.py` initially treated telemetry summary output that quoted an earlier failed command as a new gate failure.
+- Evidence added: `tests/hooks/run.sh` now includes a regression case for successful gate output followed by telemetry summary text.
+- Gaps closed: telemetry summaries can be run after gates without automatically polluting `FAILURE_LOG.md`.

@@ -93,3 +93,49 @@ Make `/Users/user/Desktop/VSCode/harness-template` a Git repository with a clean
 
 ### Next steps
 - None for repository initialization. Customize the starter template docs when this is copied into a real app repo.
+
+## 2026-04-29 — Added local telemetry summary command
+
+### Goal
+Add a small local command that turns raw Codex/LangSmith hook JSONL telemetry into an operational summary useful for debugging and session review.
+
+### Starting checks
+- Progress notes read: yes, reviewed `PROGRESS.md`.
+- Recent git log checked: yes, current HEAD was `904b343 Initialize harness template repository`.
+- Dev-server smoke test: not applicable; this is a harness-template repo with no app framework markers, no `package.json`, and no configured `START_CMD`.
+- Current branch/status: `main`; working tree already had an unrelated `.codex/config.toml` change (`max_threads` 3 → 6), left unstaged and not included in the feature commit.
+- Subagents evaluated/used: evaluated; not used because this was one bounded parser/hook-regression slice with a small local write scope.
+
+### Completed
+- Added `scripts/agent/telemetry-summary.py`, a dependency-free read-only parser for `~/.codex/langsmith-spool/*.jsonl`.
+- Added `tests/agent/test_telemetry_summary.py` covering latest-session selection, plain output, JSON output, failed-command detection, verification extraction, changed-file extraction, completion signals, and missing-spool errors.
+- Wired the telemetry summary test into `scripts/agent/test-gate.sh` and excluded that harness unittest from pytest autodetection noise.
+- Added `scripts/agent/telemetry-summary.py` to `scripts/agent/doctor.sh` required-file and Python syntax checks.
+- Documented usage in `README.md`.
+- Recorded the local-summary-over-raw-trace decision in `docs/agent/DECISIONS.md`.
+- Fixed `.codex/hooks/post_tool.py` false positives where successful gates followed by telemetry summary output could append fake `FAILURE_LOG.md` entries.
+- Added a hook regression in `tests/hooks/run.sh` for that false-positive case.
+- Archived the feature plan at `docs/agent/exec-plans/completed/2026-04-29-telemetry-summary.md` and restored `feature_list.json` plus active `current.md` to starter-template state for future bootstrap cleanliness.
+
+### Validation status
+- PASS: RED step observed: `python3 tests/agent/test_telemetry_summary.py` failed before the production script existed.
+- PASS: GREEN step: `python3 tests/agent/test_telemetry_summary.py` passed, 3 tests OK.
+- PASS: RED step observed for hook false-positive regression: `tests/hooks/run.sh` failed before the hook fix with 13 passed, 1 failed.
+- PASS: GREEN step: `tests/hooks/run.sh` passed with 14 passed, 0 failed.
+- PASS: `scripts/agent/telemetry-summary.py --cwd /Users/user/Desktop/VSCode/harness-template --max-items 6` produced the expected local telemetry summary.
+- PASS: `scripts/agent/test-gate.sh`.
+- PASS: `scripts/agent/preflight.sh`.
+- PASS: `scripts/agent/release-check.sh`.
+- PASS: `git diff --check`.
+- WARN: starter placeholders remain in the template docs/feature list by design.
+- WARN: no `package.json`; JS/web gates and browser/dev-server smoke are not applicable.
+- WARN: `gitleaks` is not installed; security gate used the fallback scan.
+
+### Notes / gotchas
+- The summary command is intentionally conservative. It detects explicit failed process markers and leading failure text, but avoids treating quoted historical failures inside logs/docs as current command failures.
+- `post_tool.py` now strips `Codex telemetry summary` sections before gate-failure heuristics, preventing the new summary command from poisoning `FAILURE_LOG.md`.
+- The current local spool still contains the intentional TDD red failure, so the summary correctly reports one historical failed command for this session.
+- `.codex/config.toml` has an unrelated unstaged `max_threads` change and was not part of this feature.
+
+### Next steps
+- Optional later improvement: add `--since`, `--list-sessions`, or an LLM-backed `--explain` mode if deterministic summaries prove useful.

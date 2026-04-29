@@ -101,12 +101,27 @@ fi
 
 have_pytest_tests=0
 if [[ -f pyproject.toml ]]; then have_pytest_tests=1; fi
-if compgen -G "tests/test_*.py" >/dev/null 2>&1 || compgen -G "tests/**/test_*.py" >/dev/null 2>&1 || compgen -G "test_*.py" >/dev/null 2>&1; then have_pytest_tests=1; fi
+if python3 - <<'PYPYTEST' >/dev/null 2>&1
+from pathlib import Path
+excluded = {Path('tests/agent/test_telemetry_summary.py')}
+patterns = ('tests/test_*.py', 'tests/**/test_*.py', 'test_*.py')
+for pattern in patterns:
+    for path in Path('.').glob(pattern):
+        if path not in excluded:
+            raise SystemExit(0)
+raise SystemExit(1)
+PYPYTEST
+then have_pytest_tests=1; fi
 if [[ "$have_pytest_tests" -eq 1 ]]; then
   if command -v pytest >/dev/null 2>&1; then run_cmd pytest pytest; else echo "WARN: pytest markers found but pytest is not installed."; fi
 else
   echo "INFO: no pyproject.toml or pytest test files detected; skipping pytest."
 fi
+
+if [[ -f tests/agent/test_telemetry_summary.py ]]; then
+  run_cmd "telemetry summary tests" python3 tests/agent/test_telemetry_summary.py
+fi
+
 [[ -f go.mod ]] && run_cmd "go test" go test ./...
 [[ -f Cargo.toml ]] && run_cmd "cargo test" cargo test
 

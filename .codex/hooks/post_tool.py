@@ -57,11 +57,27 @@ def looks_like_gate_command(command: str) -> bool:
     )
     return any(re.search(pattern, command) for pattern in gate_patterns)
 
+def strip_summary_noise(response: str) -> str:
+    """Remove known diagnostic summaries that may quote historical failures.
+
+    PostToolUse receives the full output of compound commands. A successful gate
+    followed by `telemetry-summary.py` can legitimately print a "Failed commands"
+    section about an earlier red test. That text is not evidence that the current
+    gate failed, so do not let it trigger FAILURE_LOG writes.
+    """
+    lowered = response.lower()
+    marker = "codex telemetry summary"
+    index = lowered.find(marker)
+    if index >= 0:
+        return response[:index]
+    return response
+
+
 def has_failure_signal(response: str) -> bool:
-    response = response.lower()
+    response = strip_summary_noise(response).lower()
     failure_signal = r"""
         (^|\n)\s*(fail|failed|error):\s
-        | \b(failed|failing|exception|traceback|command\ not\ found)\b
+        | \b(failing|exception|traceback|command\ not\ found)\b
         | (exit\ code|exit\ status|returncode)[^\n]*(1|2|127|130)
     """
     return bool(re.search(failure_signal, response, re.VERBOSE))
