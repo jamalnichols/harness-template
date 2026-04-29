@@ -119,11 +119,11 @@ Never ask one write-enabled agent to “build the app.” Use small verified sli
 
 Project hooks are enabled in `.codex/config.toml` and wired in `.codex/hooks.json`.
 
-They provide two runtime guardrails plus release-time checks:
+They now provide one completion-time guardrail:
 
-- `pre_tool.py` blocks clearly destructive git, broad deletion, production deploy, and database mutation commands; it warns on secrets/auth/payments/migration keywords.
-- `post_tool.py` records likely failed gates in `docs/agent/FAILURE_LOG.md` and warns on unusually large working-tree changes.
-- `turn_complete.py` nudges Codex to include changed files, verification, risks, and progress-note status before calling work complete.
+- `turn_complete.py` nudges Codex to include changed files, verification, risks, progress-note status, and active plan/feature state before calling work complete.
+
+PreToolUse and PostToolUse are intentionally not registered in this template. Dangerous-command blocking and after-every-tool validation were too noisy for the workflow; meaningful validation belongs in explicit gates (`test-gate.sh`, `security-gate.sh`, `release-check.sh`) and the Stop completion hook.
 
 Important portability note: hooks assume repo-local files such as `PROGRESS.md` and `docs/agent/*`. Do not copy them into global hooks without a global-safe wrapper.
 

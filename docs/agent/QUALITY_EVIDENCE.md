@@ -68,3 +68,11 @@ Confidence must be demoted or marked with a known gap when any of these occur:
 - Trigger: `post_tool.py` initially treated telemetry summary output that quoted an earlier failed command as a new gate failure.
 - Evidence added: `tests/hooks/run.sh` now includes a regression case for successful gate output followed by telemetry summary text.
 - Gaps closed: telemetry summaries can be run after gates without automatically polluting `FAILURE_LOG.md`.
+
+
+### 2026-04-29 quiet-hook posture
+
+- Changed: Removed per-tool PreToolUse/PostToolUse hooks from the template and global LangSmith config to reduce UI noise.
+- Evidence added: `tests/hooks/run.sh` asserts repo `hooks.json` has no PreToolUse/PostToolUse and keeps Stop validation.
+- Gaps opened: no hard hook-level destructive-command blocking; this is an intentional user-preference tradeoff.
+- Gaps closed: no after-every-tool PostToolUse false-positive failure logging.

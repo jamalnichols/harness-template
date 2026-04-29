@@ -1,29 +1,5 @@
 {
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash|apply_patch|Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -lc 'hook=\"pre_tool.py\"; root=\"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\"; while [ \"$root\" != \"/\" ] && [ ! -f \"$root/.codex/hooks/$hook\" ]; do root=\"$(dirname \"$root\")\"; done; if [ ! -f \"$root/.codex/hooks/$hook\" ]; then echo \"Codex hook not found: $hook\" >&2; exit 0; fi; exec python3 \"$root/.codex/hooks/$hook\"'",
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Bash|apply_patch|Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -lc 'hook=\"post_tool.py\"; root=\"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\"; while [ \"$root\" != \"/\" ] && [ ! -f \"$root/.codex/hooks/$hook\" ]; do root=\"$(dirname \"$root\")\"; done; if [ ! -f \"$root/.codex/hooks/$hook\" ]; then echo \"Codex hook not found: $hook\" >&2; exit 0; fi; exec python3 \"$root/.codex/hooks/$hook\"'",
-            "timeout": 30
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [

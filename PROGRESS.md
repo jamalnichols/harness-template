@@ -171,3 +171,45 @@ Make it clear how Codex knows when to read and write each `docs/agent` artifact,
 
 ### Next steps
 - When the template is copied into a real app, fill the product/architecture/reliability placeholders and regenerate `docs/agent/CONTEXT_PACK.md`.
+
+
+## 2026-04-29 — Quieted per-tool hooks
+
+### Goal
+Remove all PreToolUse hooks and stop using PostToolUse for live validation/noisy per-tool messages.
+
+### Starting checks
+- Progress notes read: yes, reviewed `PROGRESS.md`.
+- Recent git log checked: yes, current HEAD was `7b60a3 Document agent artifact lifecycle`.
+- Dev-server smoke test: not applicable; this is a harness-template repo with no package/app markers and no configured startup command.
+- Current branch/status: `main`; existing unrelated local `.codex/config.toml` change left untouched.
+- Subagents evaluated/used: evaluated; not used because this was a small hook-config cleanup with direct regression tests.
+
+### Completed
+- Removed repo-local `PreToolUse` and `PostToolUse` registrations from `.codex/hooks.json`; only `Stop` remains.
+- Deleted unused repo-local `.codex/hooks/pre_tool.py` and `.codex/hooks/post_tool.py`.
+- Removed pre-tool fixtures and rewrote `tests/hooks/run.sh` to assert there are no per-tool hooks while keeping Stop hook coverage.
+- Removed global LangSmith `PreToolUse` and `PostToolUse` hooks from `~/.codex/hooks.json`; global hooks now keep `SessionStart`, `UserPromptSubmit`, `PermissionRequest`, and `Stop`.
+- Updated `README.md`, `docs/agent/SUBAGENT_COLLECTION.md`, `docs/agent/DECISIONS.md`, and `docs/agent/QUALITY_EVIDENCE.md` to document the quiet-hook posture and the validation tradeoff.
+- Archived the completed plan at `docs/agent/exec-plans/completed/2026-04-29-quiet-hooks.md`.
+
+### Validation status
+- PASS: RED step observed: `tests/hooks/run.sh` failed while `PreToolUse` and `PostToolUse` were still registered.
+- PASS: `tests/hooks/run.sh` passed with 6 passed, 0 failed.
+- PASS: `scripts/agent/test-gate.sh`.
+- PASS: `scripts/agent/preflight.sh`.
+- PASS: `scripts/agent/release-check.sh`.
+- PASS: hook config verification confirmed `.codex/hooks.json` has only `Stop` and `~/.codex/hooks.json` has no `PreToolUse` or `PostToolUse`.
+- PASS: `git diff --check`.
+- WARN: starter placeholders remain in template docs/feature list by design.
+- WARN: no `package.json`; JS/web gates and browser/dev-server smoke are not applicable.
+- WARN: `gitleaks` is not installed; security gate used the fallback scan.
+
+### Notes / gotchas
+- Completion validation already exists in `turn_complete.py`, `AGENTS.md` done criteria, and explicit gates (`test-gate.sh`, `security-gate.sh`, `release-check.sh`), so PostToolUse does not need to validate complicated tasks after every tool call.
+- Removing PreToolUse intentionally removes hard destructive-command blocking. This matches the user preference but is a real safety tradeoff.
+- Future local telemetry summaries may have less command-level detail because per-tool telemetry is disabled by default.
+- `.codex/config.toml` still has an unrelated uncommitted local change and should not be swept into this commit.
+
+### Next steps
+- If command-level telemetry is needed for a short debugging session, temporarily re-enable per-tool telemetry in a separate, explicit change.
