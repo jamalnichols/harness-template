@@ -11,6 +11,16 @@ Use this file as the first stop after `AGENTS.md` when you are unsure which
 
 ### 1. Start of meaningful work
 
+Meaningful work means any task where Codex may change repo state, rely on
+current repo state, or make a claim that depends on current repo state. This
+includes implementation, debugging, repo-specific explanation, script/hook/config
+changes, planning a non-trivial slice, reviewing current wiring, preparing a
+commit/PR/deploy/handoff, or resuming after context may be stale.
+
+Quick chat-only answers can skip the full startup path when they do not require
+current repo inspection, file changes, commands, or verification. When unsure,
+treat the task as meaningful work.
+
 Read:
 
 - `PROGRESS.md`

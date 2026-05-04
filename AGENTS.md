@@ -6,6 +6,10 @@ This repo uses Codex to ship bounded, verified software slices. Keep chat dispos
 ## Start Here
 At the start of meaningful work:
 
+Meaningful work means any task where Codex may change repo state, rely on current repo state, or make a claim that depends on current repo state. This includes implementation, debugging, repo-specific explanation, script/hook/config changes, planning a non-trivial slice, reviewing current wiring, preparing a commit/PR/deploy/handoff, or resuming after context may be stale.
+
+Quick chat-only answers do not need the full startup path when they do not require current repo inspection, file changes, commands, or verification. Examples: a simple definition, wording rewrite, or general explanation. When unsure, treat the task as meaningful work.
+
 1. Read `PROGRESS.md`, recent `git log --oneline -5`, and `docs/agent/CONTEXT_PACK.md` if present.
 2. Run `scripts/agent/start-session.sh` unless the user explicitly says not to.
 3. Inspect `docs/agent/README.md`, `feature_list.json`, and `docs/agent/exec-plans/active/current.md`.

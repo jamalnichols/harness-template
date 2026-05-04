@@ -255,3 +255,39 @@ Remove the misleading root `init.sh` startup path and make the repeatable harnes
 
 ### Next steps
 - Add a dedicated one-time bootstrap command only if future setup diverges materially from repeatable session startup.
+
+## 2026-05-04 — Defined meaningful work for startup checks
+
+### Goal
+Make the harness definition of “meaningful work” explicit so agents know when the startup path and repo-state checks apply.
+
+### Starting checks
+- Progress notes read: yes, reviewed `PROGRESS.md`.
+- Recent git log checked: yes, current HEAD was `a1a68de Rename harness startup command`.
+- Dev-server smoke test: not applicable; this is a harness-template repo with no package/app markers and no configured startup command.
+- Current branch/status: `main`; existing unrelated local `.codex/config.toml` change left untouched.
+- Subagents evaluated/used: evaluated; not used because this was one small docs-only harness-policy clarification.
+
+### Completed
+- Added a compact definition of “meaningful work” to `AGENTS.md` near the startup instructions.
+- Mirrored the definition in `docs/agent/README.md` so the lifecycle router is self-contained.
+- Added a durable decision entry to `docs/agent/DECISIONS.md`.
+- Archived the completed plan at `docs/agent/exec-plans/completed/2026-05-04-meaningful-work-definition.md`.
+- Reset `docs/agent/exec-plans/active/current.md` back to the starter template after archiving the slice.
+
+### Validation status
+- PASS: `scripts/agent/start-session.sh` before editing, with expected template/no-app/gitleaks/starter-placeholder warnings.
+- PASS: `scripts/agent/validate-slice.sh "Define only the ambiguous harness term meaningful work ..."`; risk printed as high because high-risk systems were listed as explicit non-goals.
+- PASS: `scripts/agent/preflight.sh`, with expected template/no-app/gitleaks/starter-placeholder warnings.
+- PASS: `scripts/agent/test-gate.sh`; telemetry summary tests ran 3 tests OK.
+- PASS: `scripts/agent/security-gate.sh`; lightweight fallback used because `gitleaks` is not installed.
+- PASS: `scripts/agent/release-check.sh` after archiving/resetting the active plan.
+- PASS: `git diff --check`.
+
+### Notes / gotchas
+- The definition is intentionally instruction-level only. No hook or gate behavior changed.
+- `scripts/agent/release-check.sh` still runs instruction-driven before completion; it is not automatically invoked by repo-local hooks.
+- `.codex/config.toml` still has an unrelated uncommitted local change and should not be swept into this commit.
+
+### Next steps
+- If agents still skip startup checks, consider a separate enforcement slice that adds a low-noise SessionStart or completion-readiness hook.

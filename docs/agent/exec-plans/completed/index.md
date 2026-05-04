@@ -6,3 +6,4 @@ Append a short record when an active plan is verified and committed.
 | --- | --- | --- | --- | --- | --- |
 | YYYY-MM-DD | [summary] | [feature id or not tracked] | [hash] | [commands/checks] | [risks/follow-up] |
 | 2026-04-29 | Rename recurring harness startup to `scripts/agent/start-session.sh` | not tracked | this commit | shell syntax; start-session; release-check; temp-copy smoke; Codex read-only smoke | starter placeholders remain by design; no app smoke applicable |
+| 2026-05-04 | Define meaningful work for startup checks | not tracked | this commit | start-session; validate-slice; preflight; test-gate; security-gate; release-check; git diff --check | active plan reset to template after archiving; no app smoke applicable |

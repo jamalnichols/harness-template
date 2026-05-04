@@ -83,3 +83,21 @@ Do not update it for routine implementation details, temporary debugging notes, 
 - Future true bootstrap work can add a separate command if the template needs destructive or expensive first-time setup.
 
 **Related evidence**: `docs/agent/exec-plans/completed/2026-04-29-start-session-command.md`, `scripts/agent/start-session.sh`, `scripts/agent/release-check.sh`.
+
+### 2026-05-04 — Define meaningful work for startup checks
+
+**Context**: The harness told agents to run startup checks at the start of “meaningful work,” but the term was ambiguous. Ambiguity made it easier for agents to skip startup, state, or verification steps during repo-specific tasks.
+
+**Decision**: Define meaningful work as any task where Codex may change repo state, rely on current repo state, or make a claim that depends on current repo state. Quick chat-only answers can skip the full startup path only when they do not require current repo inspection, file changes, commands, or verification. When unsure, agents should treat the task as meaningful work.
+
+**Alternatives considered**:
+- Leave the phrase informal: shorter, but preserves ambiguity across agents.
+- Require startup on every user prompt: safer, but too noisy for simple follow-up questions.
+- Make a hook force startup every time: more deterministic, but reintroduces automation friction before the process wording is proven.
+
+**Consequences**:
+- Agents get a clearer threshold for when to run `scripts/agent/start-session.sh` and inspect harness state.
+- Simple explanatory turns remain lightweight.
+- Stronger mechanical enforcement remains a separate future slice if instruction-driven behavior proves insufficient.
+
+**Related evidence**: `docs/agent/exec-plans/completed/2026-05-04-meaningful-work-definition.md`, `AGENTS.md`, `docs/agent/README.md`.
