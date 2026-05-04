@@ -291,3 +291,49 @@ Make the harness definition of “meaningful work” explicit so agents know whe
 
 ### Next steps
 - If agents still skip startup checks, consider a separate enforcement slice that adds a low-noise SessionStart or completion-readiness hook.
+
+## 2026-05-04 — Enforced active-plan file-routing contract
+
+### Goal
+Make the harness enforce the approved plan: compact routing in `AGENTS.md`, detailed lifecycle routing in `docs/agent/README.md`, and a required per-slice file-routing contract in the active plan that release checks can fail on.
+
+### Starting checks
+- Progress notes read: yes, reviewed `PROGRESS.md`.
+- Recent git log checked: yes, current HEAD was `77eebc1 Define meaningful work startup threshold`.
+- Dev-server smoke test: not applicable; this is a harness-template repo with no app framework markers, no `package.json`, and no configured `START_CMD`.
+- Current branch/status: created and worked on `codex/active-plan-routing-contract`; preserved unrelated local `.codex/config.toml` change (`max_threads` 3 -> 6) and did not stage it.
+- Subagents evaluated/used: evaluated; not used because the user did not request subagents and this was one tightly coupled harness validation slice.
+
+### Completed
+- Added an explicit file-routing contract to `docs/agent/exec-plans/active/current.md`: required files to read, allowed files to edit, required commands, docs to update, and skipped gates with reasons.
+- Updated `AGENTS.md`, `docs/agent/README.md`, and `docs/agent/RELEASE_CHECKLIST.md` so the compact router and lifecycle manual both point to the contract.
+- Strengthened `scripts/agent/state-check.py --release` so customized non-template active plans fail when the file-routing contract is missing or placeholder-only.
+- Updated `scripts/agent/release-check.sh` to require the `File routing contract` section.
+- Added `tests/agent/test_state_check.py` covering missing contract failure, placeholder contract failure, filled contract pass, and template-plan tolerance.
+- Wired the new unittest into `scripts/agent/test-gate.sh` and updated `scripts/agent/context-pack.sh` to include the file-routing contract in restart context.
+- Recorded the durable decision and quality evidence, archived the completed plan, and reset the active plan to the new starter template.
+
+### Validation status
+- PASS: `scripts/agent/validate-slice.sh` returned PASS for the bounded harness/tooling slice.
+- PASS: TDD red observed first: `python3 tests/agent/test_state_check.py` failed before implementation because missing/placeholder contracts still passed.
+- PASS: `python3 tests/agent/test_state_check.py` passed with 4 tests.
+- PASS: `scripts/agent/test-gate.sh` passed; telemetry summary tests and state-check tests passed.
+- PASS: `scripts/agent/preflight.sh` passed with expected reusable-template stub warnings.
+- PASS: `scripts/agent/security-gate.sh` passed; fallback secret scan used because `gitleaks` is not installed.
+- PASS: `scripts/agent/release-check.sh` passed after archiving the slice and resetting the active plan to the new template.
+- PASS: `scripts/agent/context-pack.sh` generated successfully; `CONTEXT_PACK.md` was restored to its tracked stub afterward.
+- PASS: `git diff --check`.
+- WARN: starter placeholders remain in template docs/feature list by design.
+- WARN: no package/app markers or startup command; browser/mobile smoke not applicable.
+
+### Notes / gotchas
+- `scripts/agent/state-check.py --release` on a customized active plan still fails if starter baseline docs remain stubbed. For this reusable template repo, the final release path is archive the completed slice, reset the active plan to the template, then run release-check.
+- Template/starter active plans warn rather than fail; customized plans now fail release when the file-routing contract is absent or placeholder-only.
+- The quiet-hook posture remains unchanged: Stop hook only, no PreToolUse/PostToolUse reintroduced.
+
+### Next steps
+- Optional later improvement: make the active-plan reset/generation a script if manual resets start causing drift.
+
+### Follow-up correction — explicit artifact routing kernel
+- User correctly noted that `AGENTS.md` did not visibly contain an artifact routing kernel after the file-routing contract slice.
+- Added a compact `## Artifact Routing Kernel` section to `AGENTS.md` instead of leaving the kernel implicit across startup/source-map/before-code/done sections.

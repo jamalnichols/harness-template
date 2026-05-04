@@ -6,10 +6,19 @@ from pathlib import Path
 
 REQUIRED_PLAN_SECTIONS = (
     "Slice validation",
+    "File routing contract",
     "Subagent plan",
     "Decision log impact",
     "Verification evidence required",
     "Evidence log",
+)
+
+ROUTING_CONTRACT_FIELDS = (
+    "Required files to read before editing",
+    "Allowed files to edit",
+    "Required commands to run",
+    "Docs that must be updated",
+    "Gates not applicable, with reasons",
 )
 
 PLACEHOLDER_PATTERNS = (
@@ -56,6 +65,52 @@ def parse_plan(path: Path) -> dict[str, str]:
     evidence_match = re.search(r"^## Evidence log\s*(.*?)(?:\n## |\Z)", text, re.MULTILINE | re.DOTALL)
     result["evidence_log"] = evidence_match.group(1).strip() if evidence_match else ""
     return result
+
+
+def section_body(text: str, section: str) -> str:
+    match = re.search(
+        rf"^## {re.escape(section)}\s*(.*?)(?:\n## |\Z)",
+        text,
+        re.MULTILINE | re.DOTALL,
+    )
+    return match.group(1).strip() if match else ""
+
+
+def field_body(section_text: str, field: str) -> str:
+    labels = "|".join(re.escape(label) for label in ROUTING_CONTRACT_FIELDS)
+    match = re.search(
+        rf"^{re.escape(field)}:\s*(.*?)(?=^(?:{labels}):\s*|\Z)",
+        section_text,
+        re.MULTILINE | re.DOTALL,
+    )
+    return match.group(1).strip() if match else ""
+
+
+def has_real_contract_content(value: str) -> bool:
+    for raw_line in value.splitlines():
+        line = raw_line.strip()
+        line = re.sub(r"^[-*]\s+", "", line)
+        line = re.sub(r"^\d+\.\s+", "", line)
+        if not line:
+            continue
+        if PLACEHOLDER_DATE_RE.search(line) or PLACEHOLDER_BRACKET_RE.search(line):
+            continue
+        if line.lower() in {"none", "n/a", "na", "not applicable", "todo", "tbd"}:
+            continue
+        return True
+    return False
+
+
+def routing_contract_errors(plan_text: str) -> list[str]:
+    errors: list[str] = []
+    contract = section_body(plan_text, "File routing contract")
+    if not contract:
+        return []
+    for field in ROUTING_CONTRACT_FIELDS:
+        body = field_body(contract, field)
+        if not has_real_contract_content(body):
+            errors.append(f"active execution plan File routing contract has no real content for: {field}")
+    return errors
 
 
 def has_real_evidence(value) -> bool:
@@ -143,6 +198,8 @@ def main() -> int:
             errors.append("active execution plan slice validation is BLOCKED")
         elif re.search(r"^Status:\s*needs_refinement\b", slice_text, re.MULTILINE | re.IGNORECASE):
             warnings.append("active execution plan slice validation still needs refinement")
+        if args.release and not plan_is_template:
+            errors.extend(routing_contract_errors(plan_text))
 
     plan_feature = plan.get("feature_id") if plan else None
     if active_id and plan_feature and plan_feature not in {"not tracked", "none", "n/a"} and active_id != plan_feature:

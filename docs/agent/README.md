@@ -51,6 +51,9 @@ Read:
 Write:
 
 - `docs/agent/exec-plans/active/current.md` with the smallest verified slice
+  and its file-routing contract: required files to read, allowed files to edit,
+  required commands, docs that must be updated, and any skipped gates with
+  reasons
 - `feature_list.json` when the work maps to a tracked feature
 - `docs/agent/product-specs/` only when durable product behavior changes
 
@@ -146,3 +149,5 @@ scripts/agent/context-pack.sh
 
 If two files seem relevant, prefer the narrowest one. The active plan is the
 current mission; durable docs are for facts future agents must preserve.
+For non-template work, release checks should fail if the active plan does not
+contain a filled file-routing contract and real verification evidence.

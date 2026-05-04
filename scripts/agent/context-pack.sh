@@ -46,7 +46,7 @@ text = path.read_text()
 for key in ('Plan status', 'Feature ID', 'Product spec', 'Last updated'):
     m = re.search(rf'^{re.escape(key)}:\s*(.+)$', text, re.M)
     print(f'{key}: {m.group(1).strip() if m else "[missing]"}')
-for section in ('Slice validation', 'User problem', 'Desired behavior', 'Scope', 'Risks and pause conditions', 'Subagent plan', 'Decision log impact', 'Verification evidence required', 'Evidence log'):
+for section in ('Slice validation', 'User problem', 'Desired behavior', 'Scope', 'Risks and pause conditions', 'File routing contract', 'Subagent plan', 'Decision log impact', 'Verification evidence required', 'Evidence log'):
     m = re.search(rf'^## {re.escape(section)}\s*(.*?)(?:\n## |\Z)', text, re.M | re.S)
     body = ' '.join((m.group(1).strip() if m else '[missing]').split())
     if len(body) > 700:

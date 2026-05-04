@@ -101,3 +101,21 @@ Do not update it for routine implementation details, temporary debugging notes, 
 - Stronger mechanical enforcement remains a separate future slice if instruction-driven behavior proves insufficient.
 
 **Related evidence**: `docs/agent/exec-plans/completed/2026-05-04-meaningful-work-definition.md`, `AGENTS.md`, `docs/agent/README.md`.
+
+### 2026-05-04 — Enforce active-plan file routing contract
+
+**Context**: The harness already routed agents through `AGENTS.md`, `docs/agent/README.md`, and the active execution plan, but a customized slice could still omit the exact files to read, files allowed to edit, commands to run, docs to update, or skipped gates with reasons.
+
+**Decision**: Treat the active plan's file-routing contract as required release evidence for non-template work. `AGENTS.md` stays compact, `docs/agent/README.md` remains the detailed lifecycle manual, and `scripts/agent/state-check.py --release` fails customized plans with missing or placeholder contract fields.
+
+**Alternatives considered**:
+- Duplicate the full file-by-file table in `AGENTS.md`: more visible, but bloats the router and increases drift from `docs/agent/README.md`.
+- Reintroduce PreToolUse/PostToolUse hooks: more interruptive, but noisier and contrary to the quiet-hook posture.
+- Keep the contract advisory only: lower friction, but does not solve the user's concern that agents may skip required lifecycle files.
+
+**Consequences**:
+- Non-template active plans must name required reads, allowed edits, required commands, required doc updates, and skipped gates with reasons before release can pass.
+- Template/starter plans still warn instead of failing, preserving copyability of the reusable harness template.
+- The Stop hook remains a backstop; release/state gates carry the main enforcement.
+
+**Related evidence**: `tests/agent/test_state_check.py`, `scripts/agent/state-check.py`, `scripts/agent/release-check.sh`, `docs/agent/exec-plans/completed/2026-05-04-file-routing-contract.md`.

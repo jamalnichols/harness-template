@@ -27,6 +27,22 @@ Out:
 ## Risks and pause conditions
 - [Auth, payments, data, migrations, secrets, deploys, privacy, or architectural boundaries.]
 
+## File routing contract
+Required files to read before editing:
+- [Files Codex must inspect before editing.]
+
+Allowed files to edit:
+- [Files Codex may change for this slice.]
+
+Required commands to run:
+- [Commands that prove this slice works.]
+
+Docs that must be updated:
+- [Durable docs/evidence files that must change.]
+
+Gates not applicable, with reasons:
+- [Gate]: [Reason the gate does not apply.]
+
 ## Subagent plan
 Use subagents: no
 Reason: [Use `yes` only when roles reduce risk or context load.]
@@ -53,9 +69,11 @@ Reason: [Update `QUALITY_EVIDENCE.md` only if this changes product/domain risk.]
 
 ## Completion checklist
 - [ ] Slice validation is pass or documented refinement/blocker is resolved.
+- [ ] File routing contract is filled for this slice.
 - [ ] Diff matches this plan.
 - [ ] Feature state/evidence updated if tracked.
 - [ ] Decision log updated if required.
 - [ ] Verification evidence recorded.
+- [ ] Skipped gates are documented with reasons.
 - [ ] `PROGRESS.md` updated.
 - [ ] Commit status clear.

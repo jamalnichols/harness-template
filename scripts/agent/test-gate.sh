@@ -103,7 +103,10 @@ have_pytest_tests=0
 if [[ -f pyproject.toml ]]; then have_pytest_tests=1; fi
 if python3 - <<'PYPYTEST' >/dev/null 2>&1
 from pathlib import Path
-excluded = {Path('tests/agent/test_telemetry_summary.py')}
+excluded = {
+    Path('tests/agent/test_telemetry_summary.py'),
+    Path('tests/agent/test_state_check.py'),
+}
 patterns = ('tests/test_*.py', 'tests/**/test_*.py', 'test_*.py')
 for pattern in patterns:
     for path in Path('.').glob(pattern):
@@ -120,6 +123,10 @@ fi
 
 if [[ -f tests/agent/test_telemetry_summary.py ]]; then
   run_cmd "telemetry summary tests" python3 tests/agent/test_telemetry_summary.py
+fi
+
+if [[ -f tests/agent/test_state_check.py ]]; then
+  run_cmd "state check tests" python3 tests/agent/test_state_check.py
 fi
 
 [[ -f go.mod ]] && run_cmd "go test" go test ./...

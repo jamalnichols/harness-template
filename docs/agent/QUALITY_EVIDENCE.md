@@ -84,3 +84,11 @@ Confidence must be demoted or marked with a known gap when any of these occur:
 - Gaps closed: startup command name now matches its repeatable session-check behavior.
 - Gaps opened: no separate one-time bootstrap script exists; current install remains copy + sync agents + start-session.
 - Follow-up: add a dedicated bootstrap command only if future first-time setup becomes materially different from session startup.
+
+### 2026-05-04 active-plan file-routing contract
+
+- Changed: Added release-time enforcement for a filled file-routing contract on customized active plans.
+- Evidence added: `python3 tests/agent/test_state_check.py` covers missing contract, placeholder contract content, filled contract success, and template-plan tolerance; `scripts/agent/test-gate.sh` runs those tests explicitly.
+- Gaps closed: Agents can no longer call a customized plan release-ready while omitting required reads, allowed edits, commands, doc updates, or skipped-gate reasons.
+- Gaps opened: Existing starter baseline docs still warn in this template repo; customized release checks can still fail on those if the active plan is not reset before template release.
+- Follow-up: Consider converting the active-plan template to a generated scaffold only if manual reset starts causing drift.

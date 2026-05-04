@@ -16,6 +16,17 @@ Quick chat-only answers do not need the full startup path when they do not requi
 4. Check `git status --short` before editing.
 5. If the repo has an app and known dev command, run the lightest app-health or browser smoke check.
 
+## Artifact Routing Kernel
+For meaningful work, route artifacts this way:
+
+- Read first: `PROGRESS.md`, recent git log, `docs/agent/CONTEXT_PACK.md` if present, `docs/agent/README.md`, `feature_list.json`, `docs/agent/exec-plans/active/current.md`, and `git status --short`.
+- Run first: `scripts/agent/start-session.sh`, unless the user explicitly says not to.
+- Plan before editing: fill the active plan's file-routing contract with required files to read, allowed files to edit, required commands, docs that must be updated, verification evidence, and skipped gates with reasons.
+- Update during/after work: active plan evidence, `feature_list.json` when tracked, `PROGRESS.md`, and `DECISIONS.md` / `QUALITY_EVIDENCE.md` only when the active plan says they are required.
+- Verify before done: run the smallest trustworthy gates; missing or skipped gates are not passes unless named with reasons.
+
+Keep this kernel compact. The full file-by-file lifecycle table lives in `docs/agent/README.md`.
+
 ## Source-of-Truth Map
 - Docs lifecycle router: `docs/agent/README.md`
 - Product baseline: `docs/agent/PRODUCT_BRIEF.md`
@@ -53,7 +64,7 @@ A user-blocking hotfix may interrupt the active feature. Steps:
 Only one feature may hold `in_progress` at any time. `paused` is the only acceptable status for the deferred feature.
 
 ## Before Code
-For non-trivial work:
+For meaningful work:
 
 1. Validate or refine the request against `SLICE_VALIDATION.md`.
 2. Convert the request into one active plan.
@@ -61,7 +72,8 @@ For non-trivial work:
 4. Link or create a product spec only when durable product behavior changes.
 5. Record the subagent decision in the active plan: `no` for simple work, `yes` only when roles reduce risk or context load.
 6. Record whether `DECISIONS.md` must change.
-7. State in-scope, out-of-scope, risk, and verification evidence.
+7. Fill the active plan file-routing contract: required files to read, allowed files to edit, required commands to run, docs that must be updated, and skipped gates with reasons.
+8. State in-scope, out-of-scope, risk, and verification evidence.
 
 ## Verification
 Use the smallest trustworthy set of gates:
@@ -89,6 +101,7 @@ Missing checks are not passes. If a check is not applicable, say why.
 Before claiming completion:
 
 - active plan scope matches the diff
+- active plan file-routing contract is filled for non-template work
 - slice validation is pass, or any refinement/blocker is resolved
 - required verification ran and evidence is recorded
 - `feature_list.json` is updated when the work maps to a feature

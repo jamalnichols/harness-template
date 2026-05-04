@@ -4,6 +4,7 @@ Use before commit, preview deploy, production deploy, or a user-facing done mess
 
 ## Required before commit
 - [ ] Diff matches `docs/agent/exec-plans/active/current.md`.
+- [ ] Non-template active plan has a filled file-routing contract: required reads, allowed edits, required commands, docs to update, and skipped gates with reasons.
 - [ ] Slice validation status is pass, or refinement/blockers are resolved in the active plan.
 - [ ] `feature_list.json` status/evidence is updated when this maps to a tracked feature.
 - [ ] Relevant tests/commands were run and evidence is recorded in the active plan.
