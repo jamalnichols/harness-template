@@ -92,3 +92,10 @@ Confidence must be demoted or marked with a known gap when any of these occur:
 - Gaps closed: Agents can no longer call a customized plan release-ready while omitting required reads, allowed edits, commands, doc updates, or skipped-gate reasons.
 - Gaps opened: Existing starter baseline docs still warn in this template repo; customized release checks can still fail on those if the active plan is not reset before template release.
 - Follow-up: Consider converting the active-plan template to a generated scaffold only if manual reset starts causing drift.
+
+### 2026-05-06 claim-to-evidence completion gate
+
+- Changed: Added the Completion Claim Contract as the release/Stop-hook boundary for completion, fix, and ready claims.
+- Evidence added: `python3 tests/agent/test_state_check.py` covers missing contracts, placeholder contract fields, no-gap success, evidence-gap overclaim failure, and narrowed-claim success. `tests/hooks/run.sh` covers thin completion blocking, missing-contract blocking, overclaim-with-gap blocking, and honest downgraded-claim passing.
+- Gaps closed: Agents can no longer pass the harness by running adjacent checks while omitting the boundary evidence/allowed-claim contract.
+- Gaps opened: The narrower-claim check is intentionally heuristic and text-based; agents still need to write clear allowed final claims rather than relying on semantic inference.

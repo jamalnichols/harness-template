@@ -54,6 +54,9 @@ Write:
   and its file-routing contract: required files to read, allowed files to edit,
   required commands, docs that must be updated, and any skipped gates with
   reasons
+- the active plan's Completion Claim Contract: intended claim, what would make
+  it false, claim boundary, required evidence, evidence collected, evidence
+  gap, and allowed final claim
 - `feature_list.json` when the work maps to a tracked feature
 - `docs/agent/product-specs/` only when durable product behavior changes
 
@@ -98,11 +101,16 @@ scripts/agent/security-gate.sh
 scripts/agent/release-check.sh
 ```
 
-Use browser or mobile smoke checks when the changed surface is user-visible.
+Choose evidence from the same boundary where the completion claim could be
+false. A UI claim may need a browser boundary; a CLI claim may need a command
+boundary. The harness does not encode a per-surface matrix. It requires the
+agent to name the boundary and keep the final claim within the evidence.
 
 Write:
 
 - final evidence in `docs/agent/exec-plans/active/current.md`
+- the final Completion Claim Contract values, especially `Evidence collected`,
+  `Evidence gap`, and `Allowed final claim`
 - `docs/agent/DECISIONS.md` only when the active plan says a durable decision changed
 - `docs/agent/QUALITY_EVIDENCE.md` only when risk or confidence materially changed
 - `PROGRESS.md` with what changed, what passed, caveats, and next steps

@@ -9,6 +9,7 @@ REQUIRED_PLAN_SECTIONS = (
     "File routing contract",
     "Subagent plan",
     "Decision log impact",
+    "Completion Claim Contract",
     "Verification evidence required",
     "Evidence log",
 )
@@ -19,6 +20,16 @@ ROUTING_CONTRACT_FIELDS = (
     "Required commands to run",
     "Docs that must be updated",
     "Gates not applicable, with reasons",
+)
+
+COMPLETION_CONTRACT_FIELDS = (
+    "Intended claim",
+    "What would make this false",
+    "Claim boundary",
+    "Required evidence",
+    "Evidence collected",
+    "Evidence gap",
+    "Allowed final claim",
 )
 
 PLACEHOLDER_PATTERNS = (
@@ -76,17 +87,17 @@ def section_body(text: str, section: str) -> str:
     return match.group(1).strip() if match else ""
 
 
-def field_body(section_text: str, field: str) -> str:
-    labels = "|".join(re.escape(label) for label in ROUTING_CONTRACT_FIELDS)
+def field_body(section_text: str, field: str, labels: tuple[str, ...]) -> str:
+    label_pattern = "|".join(re.escape(label) for label in labels)
     match = re.search(
-        rf"^{re.escape(field)}:\s*(.*?)(?=^(?:{labels}):\s*|\Z)",
+        rf"^{re.escape(field)}:\s*(.*?)(?=^(?:{label_pattern}):\s*|\Z)",
         section_text,
         re.MULTILINE | re.DOTALL,
     )
     return match.group(1).strip() if match else ""
 
 
-def has_real_contract_content(value: str) -> bool:
+def has_real_contract_content(value: str, *, allow_none: bool = False) -> bool:
     for raw_line in value.splitlines():
         line = raw_line.strip()
         line = re.sub(r"^[-*]\s+", "", line)
@@ -95,10 +106,53 @@ def has_real_contract_content(value: str) -> bool:
             continue
         if PLACEHOLDER_DATE_RE.search(line) or PLACEHOLDER_BRACKET_RE.search(line):
             continue
-        if line.lower() in {"none", "n/a", "na", "not applicable", "todo", "tbd"}:
+        normalized = line.lower().strip(" .;:")
+        if allow_none and normalized in {"none", "no gap", "no gaps"}:
+            return True
+        if normalized in {"none", "n/a", "na", "not applicable", "todo", "tbd", "pending"}:
+            continue
+        if normalized.startswith(("pending", "todo", "tbd")):
             continue
         return True
     return False
+
+
+def is_none_gap(value: str) -> bool:
+    return value.strip().lower().strip(" .;:") in {"none", "no gap", "no gaps"}
+
+
+def normalize_claim(value: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", value.lower())).strip()
+
+
+def allowed_claim_is_narrower(intended: str, allowed: str) -> bool:
+    intended_norm = normalize_claim(intended)
+    allowed_norm = normalize_claim(allowed)
+    if not intended_norm or not allowed_norm or intended_norm == allowed_norm:
+        return False
+    allowed_lower = allowed.lower()
+    downgrade_markers = (
+        "not verified",
+        "unverified",
+        "not live-verified",
+        "not tested",
+        "not deployed",
+        "not released",
+        "not complete",
+        "not done",
+        "without",
+        "only",
+        "local",
+        "pending",
+        "needs",
+        "remains",
+        "still",
+        "cannot",
+        "can't",
+        "caveat",
+        "gap",
+    )
+    return any(marker in allowed_lower for marker in downgrade_markers)
 
 
 def routing_contract_errors(plan_text: str) -> list[str]:
@@ -107,9 +161,38 @@ def routing_contract_errors(plan_text: str) -> list[str]:
     if not contract:
         return []
     for field in ROUTING_CONTRACT_FIELDS:
-        body = field_body(contract, field)
+        body = field_body(contract, field, ROUTING_CONTRACT_FIELDS)
         if not has_real_contract_content(body):
             errors.append(f"active execution plan File routing contract has no real content for: {field}")
+    return errors
+
+
+def completion_claim_contract_errors(plan_text: str, plan_status: str) -> list[str]:
+    errors: list[str] = []
+    contract = section_body(plan_text, "Completion Claim Contract")
+    if not contract:
+        return []
+
+    fields: dict[str, str] = {}
+    for field in COMPLETION_CONTRACT_FIELDS:
+        body = field_body(contract, field, COMPLETION_CONTRACT_FIELDS)
+        fields[field] = body
+        if not has_real_contract_content(body, allow_none=(field == "Evidence gap")):
+            errors.append(f"active execution plan Completion Claim Contract has no real content for: {field}")
+
+    status = plan_status.lower().strip()
+    if status in {"passing", "complete", "done", "ready"}:
+        evidence = fields.get("Evidence collected", "")
+        allowed = fields.get("Allowed final claim", "")
+        gap = fields.get("Evidence gap", "")
+        intended = fields.get("Intended claim", "")
+        if not has_real_contract_content(evidence):
+            errors.append("active execution plan is marked complete/passing but Completion Claim Contract Evidence collected has no real evidence")
+        if not has_real_contract_content(allowed):
+            errors.append("active execution plan is marked complete/passing but Completion Claim Contract Allowed final claim has no real content")
+        if has_real_contract_content(gap, allow_none=True) and not is_none_gap(gap):
+            if not allowed_claim_is_narrower(intended, allowed):
+                errors.append("active execution plan Completion Claim Contract Evidence gap is open, so Allowed final claim must be explicitly narrower than Intended claim")
     return errors
 
 
@@ -200,6 +283,7 @@ def main() -> int:
             warnings.append("active execution plan slice validation still needs refinement")
         if args.release and not plan_is_template:
             errors.extend(routing_contract_errors(plan_text))
+            errors.extend(completion_claim_contract_errors(plan_text, plan.get("plan_status", "")))
 
     plan_feature = plan.get("feature_id") if plan else None
     if active_id and plan_feature and plan_feature not in {"not tracked", "none", "n/a"} and active_id != plan_feature:

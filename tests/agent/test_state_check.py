@@ -137,10 +137,28 @@ class StateCheckReleaseContractTests(unittest.TestCase):
         - Browser smoke: not applicable because this test has no app.
         """
 
+    def completion_claim_contract(
+        self,
+        *,
+        intended: str = "State-check release enforcement is complete.",
+        gap: str = "none",
+        allowed: str = "State-check release enforcement is complete.",
+    ) -> str:
+        return f"""
+        ## Completion Claim Contract
+        Intended claim: {intended}
+        What would make this false: Release checks pass despite missing claim evidence.
+        Claim boundary: `scripts/agent/state-check.py --release`.
+        Required evidence: State-check regression tests pass.
+        Evidence collected: `python3 tests/agent/test_state_check.py` passed in this fixture.
+        Evidence gap: {gap}
+        Allowed final claim: {allowed}
+        """
+
     def test_release_fails_custom_plan_missing_file_routing_contract(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            self.write_base_harness(root, self.custom_plan())
+            self.write_base_harness(root, self.custom_plan(self.completion_claim_contract()))
 
             result = self.run_state_check(root)
 
@@ -177,7 +195,92 @@ class StateCheckReleaseContractTests(unittest.TestCase):
     def test_release_passes_custom_plan_with_filled_contract(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            self.write_base_harness(
+                root,
+                self.custom_plan(self.filled_contract() + "\n" + self.completion_claim_contract()),
+            )
+
+            result = self.run_state_check(root)
+
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("PASS: harness state check complete", result.stdout)
+
+    def test_release_fails_custom_plan_missing_completion_claim_contract(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
             self.write_base_harness(root, self.custom_plan(self.filled_contract()))
+
+            result = self.run_state_check(root)
+
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("Completion Claim Contract", result.stderr)
+
+    def test_release_fails_custom_plan_with_placeholder_completion_claim_contract(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_base_harness(
+                root,
+                self.custom_plan(
+                    self.filled_contract()
+                    + "\n"
+                    + self.completion_claim_contract(intended="[Claim]")
+                ),
+            )
+
+            result = self.run_state_check(root)
+
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("Intended claim", result.stderr)
+
+    def test_release_passes_complete_claim_contract_with_no_gap(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_base_harness(
+                root,
+                self.custom_plan(self.filled_contract() + "\n" + self.completion_claim_contract()),
+            )
+
+            result = self.run_state_check(root)
+
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("PASS: harness state check complete", result.stdout)
+
+    def test_release_fails_open_gap_without_narrower_allowed_claim(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_base_harness(
+                root,
+                self.custom_plan(
+                    self.filled_contract()
+                    + "\n"
+                    + self.completion_claim_contract(
+                        intended="The live preview button is fixed.",
+                        gap="Live wp-admin click was not verified.",
+                        allowed="The live preview button is fixed.",
+                    )
+                ),
+            )
+
+            result = self.run_state_check(root)
+
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("Allowed final claim", result.stderr)
+
+    def test_release_passes_open_gap_with_narrower_allowed_claim(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_base_harness(
+                root,
+                self.custom_plan(
+                    self.filled_contract()
+                    + "\n"
+                    + self.completion_claim_contract(
+                        intended="The live preview button is fixed.",
+                        gap="Live wp-admin click was not verified.",
+                        allowed="Local package built; live behavior not verified.",
+                    )
+                ),
+            )
 
             result = self.run_state_check(root)
 
@@ -220,11 +323,20 @@ class StateCheckReleaseContractTests(unittest.TestCase):
         Decision update required: no
         Reason: [Update `DECISIONS.md` only when this creates durable product or technical direction.]
 
+        ## Completion Claim Contract
+        Intended claim: [Claim the agent wants to make.]
+        What would make this false: [Falsifier.]
+        Claim boundary: [Where the falsifier appears.]
+        Required evidence: [Evidence required.]
+        Evidence collected: [Evidence collected.]
+        Evidence gap: [Missing evidence, or none.]
+        Allowed final claim: [Strongest honest claim.]
+
         ## Verification evidence required
         - [Command, browser flow, simulator check, or manual evidence.]
 
         ## Evidence log
-        - [Add dated command results, screenshots, browser/mobile notes, or explicit non-applicable checks.]
+        - [Add dated command results, claim-boundary notes, or explicit non-applicable checks.]
         """
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

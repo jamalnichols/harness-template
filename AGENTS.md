@@ -21,9 +21,9 @@ For meaningful work, route artifacts this way:
 
 - Read first: `PROGRESS.md`, recent git log, `docs/agent/CONTEXT_PACK.md` if present, `docs/agent/README.md`, `feature_list.json`, `docs/agent/exec-plans/active/current.md`, and `git status --short`.
 - Run first: `scripts/agent/start-session.sh`, unless the user explicitly says not to.
-- Plan before editing: fill the active plan's file-routing contract with required files to read, allowed files to edit, required commands, docs that must be updated, verification evidence, and skipped gates with reasons.
+- Plan before editing: fill the active plan's file-routing contract and Completion Claim Contract so the claim, falsifier, claim boundary, required evidence, evidence gap, and allowed final claim are explicit before work starts.
 - Update during/after work: active plan evidence, `feature_list.json` when tracked, `PROGRESS.md`, and `DECISIONS.md` / `QUALITY_EVIDENCE.md` only when the active plan says they are required.
-- Verify before done: run the smallest trustworthy gates; missing or skipped gates are not passes unless named with reasons.
+- Verify before done: run the smallest trustworthy gates and keep the final claim no stronger than the evidence recorded at the claim boundary. Missing or skipped gates are not passes unless named with reasons and reflected in the allowed final claim.
 
 Keep this kernel compact. The full file-by-file lifecycle table lives in `docs/agent/README.md`.
 
@@ -73,7 +73,8 @@ For meaningful work:
 5. Record the subagent decision in the active plan: `no` for simple work, `yes` only when roles reduce risk or context load.
 6. Record whether `DECISIONS.md` must change.
 7. Fill the active plan file-routing contract: required files to read, allowed files to edit, required commands to run, docs that must be updated, and skipped gates with reasons.
-8. State in-scope, out-of-scope, risk, and verification evidence.
+8. Fill the active plan Completion Claim Contract: intended claim, falsifier, claim boundary, required evidence, evidence collected, evidence gap, and allowed final claim.
+9. State in-scope, out-of-scope, risk, and verification evidence.
 
 ## Verification
 Use the smallest trustworthy set of gates:
@@ -102,6 +103,7 @@ Before claiming completion:
 
 - active plan scope matches the diff
 - active plan file-routing contract is filled for non-template work
+- active plan Completion Claim Contract is filled, and the final message does not exceed its allowed final claim
 - slice validation is pass, or any refinement/blocker is resolved
 - required verification ran and evidence is recorded
 - `feature_list.json` is updated when the work maps to a feature

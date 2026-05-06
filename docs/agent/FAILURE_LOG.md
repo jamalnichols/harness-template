@@ -91,3 +91,41 @@ Updated `.codex/hooks/post_tool.py` to strip `Codex telemetry summary` sections 
 
 **Prevention added**:
 Added a hook fixture case in `tests/hooks/run.sh` proving a successful gate followed by telemetry summary text does not append `FAILURE_LOG.md` or `QUALITY_EVIDENCE.md`.
+
+### 2026-05-06 17:14 — Expected TDD red: claim/evidence state-check tests
+
+**Failed command/check**:
+```sh
+python3 tests/agent/test_state_check.py
+```
+
+**Error summary**:
+The new release-mode tests failed because `scripts/agent/state-check.py` did not yet require or validate the Completion Claim Contract.
+
+**Suspected cause**:
+Intentional TDD ordering: tests were added before the release enforcement existed.
+
+**Actual fix**:
+Added Completion Claim Contract parsing and release-mode validation for missing fields, placeholder fields, real evidence, and open evidence gaps that are not reflected in a narrower allowed final claim.
+
+**Prevention added**:
+`python3 tests/agent/test_state_check.py` now covers missing contracts, placeholder contracts, no-gap success, overclaim failure with an evidence gap, and narrowed-claim success.
+
+### 2026-05-06 17:17 — Expected TDD red: completion Stop-hook fixtures
+
+**Failed command/check**:
+```sh
+tests/hooks/run.sh
+```
+
+**Error summary**:
+New fixtures for missing Completion Claim Contract and evidence-gap overclaims failed because `.codex/hooks/turn_complete.py` only checked generic completion signals and did not read the active plan.
+
+**Suspected cause**:
+Intentional TDD ordering: hook fixtures were added before Stop-hook claim/evidence enforcement existed.
+
+**Actual fix**:
+Updated the Stop hook to parse the active plan's Completion Claim Contract for completion/fix/ready claims, require real contract fields, and require the final answer to communicate the allowed final claim or evidence gap when a gap is open.
+
+**Prevention added**:
+`tests/hooks/run.sh` now covers thin completion blocking, matching no-gap completion passing, missing-contract blocking, evidence-gap overclaim blocking, and honest downgraded-claim passing.

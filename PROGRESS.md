@@ -337,3 +337,41 @@ Make the harness enforce the approved plan: compact routing in `AGENTS.md`, deta
 ### Follow-up correction — explicit artifact routing kernel
 - User correctly noted that `AGENTS.md` did not visibly contain an artifact routing kernel after the file-routing contract slice.
 - Added a compact `## Artifact Routing Kernel` section to `AGENTS.md` instead of leaving the kernel implicit across startup/source-map/before-code/done sections.
+
+## 2026-05-06 — Added claim-to-evidence completion gate
+
+### Goal
+Prevent future false “done/fixed/ready” claims by making completion claims align with evidence at the boundary where the claim could be false.
+
+### Starting checks
+- Progress notes read: yes, reviewed `PROGRESS.md`.
+- Recent git log checked: yes, current HEAD was `a832cbc Enforce active plan file routing contract`.
+- Dev-server smoke test: not applicable; this is a harness-template control-plane change with no app runtime.
+- Current branch/status: `codex/active-plan-routing-contract`; pre-existing unrelated `.codex/config.toml` and `.DS_Store` dirt preserved.
+- Subagents evaluated/used: evaluated; not used because the user asked to continue one narrow implementation plan and did not request delegation.
+
+### Completed
+- Added the active-plan `Completion Claim Contract` section to the starter template.
+- Updated `AGENTS.md`, `docs/agent/README.md`, `docs/agent/ENGINEERING_GATES.md`, and `docs/agent/RELEASE_CHECKLIST.md` to make claim/evidence alignment the abstract completion rule.
+- Updated `scripts/agent/state-check.py` and `scripts/agent/release-check.sh` so non-template release checks require a real Completion Claim Contract.
+- Updated `.codex/hooks/turn_complete.py` so completion/fix/ready claims are blocked when the contract is missing/incomplete, or when an evidence gap exists and the final answer does not communicate the allowed downgraded claim/caveat.
+- Added state-check regressions and Stop-hook fixtures for missing contracts, placeholder contracts, evidence-gap overclaims, and honest downgraded claims.
+- Recorded the durable decision in `docs/agent/DECISIONS.md`, evidence in `docs/agent/QUALITY_EVIDENCE.md`, and TDD red steps in `docs/agent/FAILURE_LOG.md`.
+- Archived the completed plan at `docs/agent/exec-plans/completed/2026-05-06-claim-evidence-alignment.md` and reset the active plan to the updated starter template.
+
+### Validation status
+- PASS: RED state-check tests failed before implementation via `scripts/agent/start-session.sh` / `python3 tests/agent/test_state_check.py`.
+- PASS: RED Stop-hook fixtures failed before implementation via `tests/hooks/run.sh`.
+- PASS: `python3 tests/agent/test_state_check.py` passed, 9 tests OK.
+- PASS: `tests/hooks/run.sh` passed, 11 passed / 0 failed.
+- PASS: `scripts/agent/test-gate.sh` passed telemetry summary tests and state-check tests.
+- PASS: `scripts/agent/release-check.sh` passed with expected template/no-app/gitleaks warnings.
+- PASS: `git diff --check`.
+
+### Notes / gotchas
+- The rule stays abstract. It does not encode browser, CLI, mobile, wp-admin, or other per-surface if-statements.
+- The Stop hook uses deterministic text checks. When an evidence gap exists, the final answer should include the `Allowed final claim` or the evidence-gap caveat clearly.
+- The reusable template still allows placeholder Completion Claim Contract fields in the starter active plan; release checks only hard-fail non-template plans.
+
+### Next steps
+- Commit the verified harness update.

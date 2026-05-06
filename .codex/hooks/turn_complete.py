@@ -5,25 +5,115 @@ The hook intentionally looks for explicit shipping/completion claims rather
 than broad substrings. It requires evidence signals, not generic confidence.
 """
 from __future__ import annotations
-import json, re, sys
+import json, os, re, sys
+from pathlib import Path
 
 COMPLETION_CLAIMS = (
     r"(^|\n)\s*(done|finished|shipped|implemented)\b",
     r"\bready\s+(for review|for handoff|to merge|to ship)\b",
     r"\b(work|task|slice|feature|fix|implementation)\s+is\s+(done|complete|finished|ready)\b",
     r"\b(this|it)\s+(is\s+)?(done|complete|finished|ready)\b",
+    r"\b[a-z0-9][^\n.]{0,80}\s+(is|was)\s+(fixed|resolved)\b",
 )
+
+COMPLETION_CONTRACT_FIELDS = (
+    "Intended claim",
+    "What would make this false",
+    "Claim boundary",
+    "Required evidence",
+    "Evidence collected",
+    "Evidence gap",
+    "Allowed final claim",
+)
+
+PLACEHOLDER_BRACKET_RE = re.compile(r"\[[A-Za-z][^\]\n]{2,80}\](?!\()")
+PLACEHOLDER_DATE_RE = re.compile(r"\bYYYY-MM-DD\b")
 
 def claims_completion(message: str) -> bool:
     message = message.lower()
     negated_claim = (
-        r"\b(without|not|never)\s+(claiming|calling|saying|marking)[^\n.]{0,80}\b(done|complete|finished|ready)\b"
-        r"|\b(do not|don't)\s+(claim|call|say|mark)[^\n.]{0,80}\b(done|complete|finished|ready)\b"
-        r"|\bnot\s+(done|complete|finished|ready)\b"
+        r"\b(without|not|never)\s+(claiming|calling|saying|marking)[^\n.]{0,80}\b(done|complete|finished|ready|fixed|resolved)\b"
+        r"|\b(do not|don't)\s+(claim|call|say|mark)[^\n.]{0,80}\b(done|complete|finished|ready|fixed|resolved)\b"
+        r"|\bnot\s+(done|complete|finished|ready|fixed|resolved)\b"
     )
     if re.search(negated_claim, message):
         return False
     return any(re.search(pattern, message) for pattern in COMPLETION_CLAIMS)
+
+def section_body(text: str, section: str) -> str:
+    match = re.search(
+        rf"^## {re.escape(section)}\s*(.*?)(?:\n## |\Z)",
+        text,
+        re.MULTILINE | re.DOTALL,
+    )
+    return match.group(1).strip() if match else ""
+
+def field_body(section_text: str, field: str) -> str:
+    label_pattern = "|".join(re.escape(label) for label in COMPLETION_CONTRACT_FIELDS)
+    match = re.search(
+        rf"^{re.escape(field)}:\s*(.*?)(?=^(?:{label_pattern}):\s*|\Z)",
+        section_text,
+        re.MULTILINE | re.DOTALL,
+    )
+    return match.group(1).strip() if match else ""
+
+def has_real_contract_content(value: str, *, allow_none: bool = False) -> bool:
+    for raw_line in value.splitlines():
+        line = raw_line.strip()
+        line = re.sub(r"^[-*]\s+", "", line)
+        line = re.sub(r"^\d+\.\s+", "", line)
+        if not line:
+            continue
+        if PLACEHOLDER_DATE_RE.search(line) or PLACEHOLDER_BRACKET_RE.search(line):
+            continue
+        normalized = line.lower().strip(" .;:")
+        if allow_none and normalized in {"none", "no gap", "no gaps"}:
+            return True
+        if normalized in {"none", "n/a", "na", "not applicable", "todo", "tbd", "pending"}:
+            continue
+        if normalized.startswith(("pending", "todo", "tbd")):
+            continue
+        return True
+    return False
+
+def is_none_gap(value: str) -> bool:
+    return value.strip().lower().strip(" .;:") in {"none", "no gap", "no gaps"}
+
+def normalize_claim(value: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", value.lower())).strip()
+
+def load_completion_contract(root: Path) -> tuple[dict[str, str], list[str]]:
+    plan_path = root / "docs/agent/exec-plans/active/current.md"
+    if not plan_path.exists():
+        return {}, ["active execution plan is missing, so the Completion Claim Contract cannot be checked"]
+
+    plan_text = plan_path.read_text()
+    contract = section_body(plan_text, "Completion Claim Contract")
+    if not contract:
+        return {}, ["active execution plan missing required section: Completion Claim Contract"]
+
+    fields: dict[str, str] = {}
+    errors: list[str] = []
+    for field in COMPLETION_CONTRACT_FIELDS:
+        body = field_body(contract, field)
+        fields[field] = body
+        if not has_real_contract_content(body, allow_none=(field == "Evidence gap")):
+            errors.append(f"Completion Claim Contract has no real content for: {field}")
+    return fields, errors
+
+def message_communicates_downgrade(message: str, allowed_claim: str, evidence_gap: str) -> bool:
+    message_norm = normalize_claim(message)
+    allowed_norm = normalize_claim(allowed_claim)
+    gap_norm = normalize_claim(evidence_gap)
+    if allowed_norm and allowed_norm in message_norm:
+        return True
+    if gap_norm and gap_norm in message_norm:
+        return True
+    return False
+
+def block(reason: str) -> int:
+    print(json.dumps({"decision": "block", "reason": reason}))
+    return 0
 
 def main() -> int:
     try:
@@ -45,8 +135,25 @@ def main() -> int:
     }
     missing = [name for name, pattern in required.items() if not re.search(pattern, lower)]
     if missing:
-        print(json.dumps({"decision": "block", "reason": "Before calling work complete, provide changed files, tests/commands run, verification result, unresolved risks/caveats, PROGRESS.md update status, and active plan/feature state. Missing signals: " + ", ".join(missing) + "."}))
-        return 0
+        return block("Before calling work complete, provide changed files, tests/commands run, verification result, unresolved risks/caveats, PROGRESS.md update status, and active plan/feature state. Missing signals: " + ", ".join(missing) + ".")
+
+    root = Path(os.environ.get("HARNESS_ROOT") or os.getcwd()).resolve()
+    contract, contract_errors = load_completion_contract(root)
+    if contract_errors:
+        return block("Before making a completion/fix/ready claim, fill the active plan Completion Claim Contract. " + "; ".join(contract_errors) + ".")
+
+    evidence_gap = contract.get("Evidence gap", "")
+    if not is_none_gap(evidence_gap):
+        allowed_claim = contract.get("Allowed final claim", "")
+        if not message_communicates_downgrade(message, allowed_claim, evidence_gap):
+            return block(
+                "Active plan records an evidence gap, so the final answer must clearly communicate the downgraded claim/caveat. "
+                "Allowed final claim: "
+                + allowed_claim
+                + ". Evidence gap: "
+                + evidence_gap
+                + "."
+            )
     print(json.dumps({"continue": True}))
     return 0
 if __name__ == "__main__":

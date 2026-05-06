@@ -13,7 +13,7 @@ Default loop:
 4. Run the same test and the relevant wider suite.
 5. Refactor only after the green result is real.
 
-If an automated test is not practical, document why in `docs/agent/TEST_PLAN.md` and replace it with a concrete browser/mobile/manual smoke gate.
+If an automated test is not practical, document why in `docs/agent/TEST_PLAN.md` and replace it with a concrete claim-boundary or manual smoke gate.
 
 ## 2. Systematic debugging gate
 
@@ -31,9 +31,24 @@ Use `docs/agent/FAILURE_LOG.md` for failures that affected verification, hooks, 
 
 ## 3. Verification-before-completion gate
 
-No completion claim without fresh evidence from this turn.
+No completion claim without fresh evidence from this turn, and no completion
+claim stronger than that evidence supports.
 
-Before saying work is done or passing, identify and run the command or flow that proves it. Read the full output, check the exit code, and report non-applicable checks as non-applicable rather than passing.
+Before saying work is done, fixed, passing, or ready, fill the active plan's
+Completion Claim Contract:
+
+- intended claim
+- what would make it false
+- claim boundary
+- required evidence
+- evidence collected
+- evidence gap
+- allowed final claim
+
+The boundary is where the falsifier would show up from the user or operator's
+perspective. The harness should not try to hardcode every surface. It should
+force the agent to name the boundary, gather evidence there when possible, and
+downgrade the final claim when evidence is missing.
 
 ## 4. Parallelism / worktree gate
 

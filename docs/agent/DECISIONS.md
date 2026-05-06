@@ -119,3 +119,21 @@ Do not update it for routine implementation details, temporary debugging notes, 
 - The Stop hook remains a backstop; release/state gates carry the main enforcement.
 
 **Related evidence**: `tests/agent/test_state_check.py`, `scripts/agent/state-check.py`, `scripts/agent/release-check.sh`, `docs/agent/exec-plans/completed/2026-05-04-file-routing-contract.md`.
+
+### 2026-05-06 — Enforce claim-to-evidence alignment at completion
+
+**Context**: A harness-guided agent can still overclaim if it runs adjacent tests but does not verify the exact boundary where the user's reported problem could fail. Encoding every surface as a special case would make the harness brittle.
+
+**Decision**: Add a Completion Claim Contract to the active plan and enforce it in release checks and the quiet Stop hook. The contract names the intended claim, falsifier, claim boundary, required evidence, evidence collected, evidence gap, and allowed final claim. If evidence is missing, the final answer must communicate the downgraded claim instead of saying the stronger claim is done.
+
+**Alternatives considered**:
+- Per-surface verification matrix: more explicit, but brittle and turns the harness back into case-by-case rule programming.
+- Advisory docs only: lower friction, but does not prevent false completion claims.
+- Per-tool hooks: more interruptive and contrary to the quiet-hook posture.
+
+**Consequences**:
+- Non-template release checks fail when the Completion Claim Contract is missing or placeholder-filled.
+- The Stop hook blocks completion/fix/ready claims that lack a real contract, and blocks overclaims when the active plan records an evidence gap.
+- Template starter plans still warn instead of failing so the reusable harness remains copyable.
+
+**Related evidence**: `tests/agent/test_state_check.py`, `tests/hooks/run.sh`, `scripts/agent/state-check.py`, `.codex/hooks/turn_complete.py`.

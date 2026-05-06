@@ -22,7 +22,7 @@ if [[ -f "$PLAN" ]]; then
     warn "active execution plan still contains starter placeholders."
   fi
 
-  for required_section in 'Slice validation' 'File routing contract' 'Subagent plan' 'Decision log impact' 'Verification evidence required' 'Evidence log'; do
+  for required_section in 'Slice validation' 'File routing contract' 'Subagent plan' 'Decision log impact' 'Completion Claim Contract' 'Verification evidence required' 'Evidence log'; do
     if grep -Eq "^## ${required_section}$" "$PLAN"; then
       echo "PASS: active plan includes ${required_section}"
     else
@@ -89,4 +89,4 @@ if [[ -f "$PLAN" && -f "$QE" ]]; then
   fi
 fi
 
-echo "Release check complete. Do not ship until browser/mobile preview checks are documented where relevant."
+echo "Release check complete. Do not ship until claim-boundary evidence, or a downgraded allowed final claim, is documented where relevant."

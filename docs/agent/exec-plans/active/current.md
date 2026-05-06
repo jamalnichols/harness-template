@@ -57,11 +57,20 @@ Reason: [Update `DECISIONS.md` only when this creates durable product or technic
 - [Smallest safe implementation step.]
 - [Test/supporting step if needed.]
 
+## Completion Claim Contract
+Intended claim: [What the agent wants to say at the end.]
+What would make this false: [The falsifier for that claim.]
+Claim boundary: [Where the falsifier would appear from the user or operator's perspective.]
+Required evidence: [Evidence needed before making the intended claim.]
+Evidence collected: [Evidence collected this turn.]
+Evidence gap: [Missing evidence, or none.]
+Allowed final claim: [Strongest honest final claim supported by the evidence.]
+
 ## Verification evidence required
 - [Command, browser flow, simulator check, or manual evidence.]
 
 ## Evidence log
-- [Add dated command results, screenshots, browser/mobile notes, or explicit non-applicable checks.]
+- [Add dated command results, claim-boundary notes, or explicit non-applicable checks.]
 
 ## Quality evidence update
 Required: no
@@ -70,6 +79,7 @@ Reason: [Update `QUALITY_EVIDENCE.md` only if this changes product/domain risk.]
 ## Completion checklist
 - [ ] Slice validation is pass or documented refinement/blocker is resolved.
 - [ ] File routing contract is filled for this slice.
+- [ ] Completion Claim Contract is filled for this slice.
 - [ ] Diff matches this plan.
 - [ ] Feature state/evidence updated if tracked.
 - [ ] Decision log updated if required.
