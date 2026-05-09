@@ -7,3 +7,7 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# macOS local metadata
+.DS_Store
+**/.DS_Store

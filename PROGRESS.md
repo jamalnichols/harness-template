@@ -375,3 +375,36 @@ Prevent future false “done/fixed/ready” claims by making completion claims a
 
 ### Next steps
 - Commit the verified harness update.
+
+## 2026-05-09 — Published harness template to private GitHub repo
+
+### Goal
+Create a remote repository so the harness template can be shared with a team and used in deployments.
+
+### Starting checks
+- Progress notes read: yes, reviewed `PROGRESS.md` earlier in the session.
+- Recent git log checked: yes, current HEAD before publishing was `583131b Add claim evidence completion gate`.
+- Dev-server smoke test: not applicable; this is a harness-template repo with no app framework markers and no configured startup command.
+- Current branch/status: published from latest committed harness state; pre-existing local `.codex/config.toml` change was intentionally not included.
+- Subagents evaluated/used: not used; this was a bounded GitHub publishing task.
+
+### Completed
+- Created private GitHub repository: https://github.com/jamalnichols/harness-template
+- Set `origin` to `https://github.com/jamalnichols/harness-template.git`.
+- Fast-forwarded local `main` to the latest committed harness state and pushed `main` to GitHub.
+- Created and pushed tag `v0.1.0` from `HARNESS_VERSION`.
+- Added `.DS_Store` ignore rules so local macOS metadata does not pollute team installs.
+
+### Validation status
+- PASS: GitHub repo exists as `jamalnichols/harness-template` with visibility `PRIVATE`.
+- PASS: remote `origin` is configured.
+- PASS: `main` pushed and tracks `origin/main`.
+- PASS: tag `v0.1.0` pushed.
+- WARN: local `.codex/config.toml` still has an unrelated pre-existing max_threads change and remains uncommitted.
+
+### Notes / gotchas
+- Team rollout should use the private repo URL and a pinned tag or commit SHA for repeatability.
+- `scripts/agent/sync-global-agents.sh` still assumes canonical agents exist in `~/.codex/agents`; onboarding docs should call this out or vendor those agents.
+
+### Next steps
+- Add a short team rollout guide or bootstrap installer if this will be used by more than one repo.
