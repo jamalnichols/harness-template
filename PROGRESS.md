@@ -408,3 +408,34 @@ Create a remote repository so the harness template can be shared with a team and
 
 ### Next steps
 - Add a short team rollout guide or bootstrap installer if this will be used by more than one repo.
+
+## 2026-05-30 — Reviewed external Codex operating docs against harness template
+
+### Goal
+Review two external Codex guidance documents from `/Users/user/Documents/Codex/2026-05-30/i-m-feeling-blocked-right-now/outputs/` and explain how they fit with this harness-template repo.
+
+### Starting checks
+- Progress notes read: yes, reviewed `PROGRESS.md`.
+- Recent git log checked: yes, current HEAD was `b1e870a Document harness template GitHub publishing`.
+- Dev-server smoke test: not applicable; `scripts/agent/start-session.sh` found no package/app markers and no configured startup command.
+- Current branch/status: `main`; pre-existing local `.codex/config.toml` change remains unstaged and unrelated.
+- Subagents evaluated/used: evaluated; not used because this was a direct documentation review with small context.
+
+### Completed
+- Ran `scripts/agent/start-session.sh`; preflight, hook fixtures, state-check tests, telemetry-summary tests, and security fallback checks passed with expected template/no-app warnings.
+- Reviewed `codex-product-engineering-operating-system.md` and `technical-vocabulary-for-codex.md`.
+- Mapped both documents against the harness lifecycle: `AGENTS.md`, `docs/agent/README.md`, `SLICE_VALIDATION.md`, `feature_list.json`, active execution plans, `TEST_PLAN.md`, `SECURITY_CHECKLIST.md`, `QUALITY_EVIDENCE.md`, and release gates.
+
+### Validation status
+- PASS: `scripts/agent/start-session.sh` completed.
+- PASS: Review remained read-only except this progress note.
+- WARN: Active plan, product brief, architecture, reliability, decisions, and feature list still contain starter placeholders by design for the reusable template.
+- WARN: No dev-server/browser smoke is available because this template has no configured app.
+
+### Notes / gotchas
+- The two external docs fit best as human-facing onboarding/reference material, not as more mandatory control-plane instructions in `AGENTS.md`.
+- The harness already encodes most of their workflow mechanically; the docs explain the user's briefing vocabulary and operating rhythm before the harness takes over.
+- The existing `.codex/config.toml` change (`max_threads` 3 to 6) was not touched or staged.
+
+### Next steps
+- If these docs should be brought into the repo, add a narrow follow-up slice that creates a concise `docs/agent` reference/onboarding guide and links it from the lifecycle router without bloating `AGENTS.md`.
