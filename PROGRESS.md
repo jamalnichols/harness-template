@@ -505,3 +505,43 @@ Use `ce-plan` to create a durable implementation plan for trimming the harness t
 
 ### Next steps
 - Review the plan and then start the implementation with `ce-work` or a normal implementation pass.
+
+## 2026-06-16 — Trimmed harness template instruction surface
+
+### Goal
+Implement `docs/plans/2026-06-16-001-refactor-harness-template-trim-plan.md`: merge the two active-plan contracts, trim the always-loaded router, remove telemetry-summary infrastructure, and keep the completion-safety gates intact.
+
+### Starting checks
+- Progress notes read: yes.
+- Recent git log checked: yes; HEAD started at `3ba3b4d Add modular harness update plan`.
+- Dev-server smoke test: not applicable; this harness-template repo has no `package.json`, app markers, or configured start command.
+- Current branch/status: created `codex/trim-harness-template` from `main`; preserved the pre-existing unrelated `.codex/config.toml` modification.
+- Subagents evaluated/used: evaluated; not used because parser, hook, docs, and tests were tightly coupled around one schema.
+
+### Completed
+- Replaced the old File Routing Contract + Completion Claim Contract with one `## Completion Contract` schema in docs, parser constants, release-check required sections, context-pack summaries, and Stop-hook parsing.
+- Updated state-check and Stop-hook tests test-first; confirmed both red before parser/hook migration, then green after migration.
+- Rewrote `docs/agent/exec-plans/active/current.md` as the new starter template using the merged Completion Contract.
+- Trimmed `AGENTS.md` to a 230-word router that points detailed lifecycle rules to `docs/agent/README.md`.
+- Removed `scripts/agent/telemetry-summary.py` and `tests/agent/test_telemetry_summary.py`; removed active README, doctor, and test-gate references.
+- Bumped `HARNESS_VERSION` to `0.2.0` and recorded the durable design decision, quality evidence, completed-plan entry, and completed implementation plan.
+
+### Validation status
+- PASS: `bash tests/hooks/run.sh` — 11 passed, 0 failed.
+- PASS: `python3 tests/agent/test_state_check.py` — 10 tests OK.
+- PASS: `bash scripts/agent/doctor.sh` — expected starter-template/no-app/gitleaks warnings only.
+- PASS: `bash scripts/agent/test-gate.sh` — state-check tests pass; no telemetry-summary test remains.
+- PASS: `bash scripts/agent/security-gate.sh` — fallback scan found no obvious credentials.
+- PASS: `bash scripts/agent/preflight.sh` — expected starter-template/no-app warnings only.
+- PASS: `bash scripts/agent/release-check.sh` — expected starter-template/no-app warnings only.
+- PASS: temporary filled-plan fixture passed `state-check.py --release` and `release-check.sh` with the new single `## Completion Contract` schema.
+- PASS: active-reference greps found no old contract names in the live router/docs/scripts/hook paths and no telemetry-summary references in README/scripts/tests.
+- PASS: `git diff --check`.
+
+### Notes / gotchas
+- Historical `docs/agent/exec-plans/completed/*`, old `DECISIONS.md` entries, `FAILURE_LOG.md`, and prior quality-evidence entries intentionally retain old contract/telemetry names as archival records.
+- A temp filled-plan verification attempt initially failed because the Python state-check script was invoked through `bash`; rerunning it through the executable/shebang path passed. No code change was needed.
+- Browser and mobile smoke remain not applicable for this template repo because there is no app surface.
+
+### Next steps
+- If the merged Completion Contract still feels heavy in real projects, revisit the deferred risk-tiered ceremony idea from the plan.

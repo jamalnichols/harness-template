@@ -16,7 +16,7 @@ required=(
   "docs/agent/exec-plans/active/current.md" "docs/agent/RELEASE_CHECKLIST.md" "docs/agent/FAILURE_LOG.md" "docs/agent/SUBAGENT_COLLECTION.md"
   "scripts/agent/state-check.py" "scripts/agent/validate-slice.sh" "scripts/agent/context-pack.sh" "scripts/agent/sync-global-agents.sh" "scripts/agent/start-session.sh"
   "scripts/agent/preflight.sh" "scripts/agent/test-gate.sh" "scripts/agent/security-gate.sh" "scripts/agent/smoke-browser.sh"
-  "scripts/agent/smoke-mobile.sh" "scripts/agent/progress-update.sh" "scripts/agent/release-check.sh" "scripts/agent/telemetry-summary.py" ".codex/hooks.json"
+  "scripts/agent/smoke-mobile.sh" "scripts/agent/progress-update.sh" "scripts/agent/release-check.sh" ".codex/hooks.json"
 )
 optional=(
   "docs/agent/FRONTEND.md" "docs/agent/product-specs/index.md" "docs/agent/product-specs/template.md"

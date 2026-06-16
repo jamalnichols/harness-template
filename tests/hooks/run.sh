@@ -87,14 +87,14 @@ MD
 Plan status: passing
 Feature ID: hook-test
 
-## Completion Claim Contract
+## Completion Contract
 Intended claim: The live preview button is fixed.
-What would make this false: A live wp-admin click still fails.
-Claim boundary: wp-admin Preview matching posts button.
+Falsifier: A live wp-admin click still fails at the Preview matching posts button.
 Required evidence: Browser click verification in wp-admin.
 Evidence collected: Local package and PHP regression tests only.
 Evidence gap: Live wp-admin click was not verified.
 Allowed final claim: Local package built; live behavior not verified.
+Files & gates: Required reads: hook fixture. Allowed edits: .codex/hooks/turn_complete.py. Commands run: tests/hooks/run.sh. Skipped gates: Browser smoke, because this fixture is synthetic.
 MD
       ;;
     no-gap)
@@ -104,14 +104,14 @@ MD
 Plan status: passing
 Feature ID: hook-test
 
-## Completion Claim Contract
+## Completion Contract
 Intended claim: Implemented the empty state and it is ready for review.
-What would make this false: Tests or browser smoke fail for the empty state.
-Claim boundary: test suite and browser smoke listed in the final answer.
+Falsifier: Tests or browser smoke fail for the empty state at the final-answer verification boundary.
 Required evidence: Passing tests and browser smoke from this turn.
 Evidence collected: npm test, npm run lint, and browser smoke all passed.
 Evidence gap: none
 Allowed final claim: Implemented the empty state and it is ready for review.
+Files & gates: Required reads: hook fixture. Allowed edits: .codex/hooks/turn_complete.py. Commands run: tests/hooks/run.sh. Skipped gates: none.
 MD
       ;;
     *)
@@ -153,7 +153,7 @@ assert_match "turn_complete passes non-claim message" "$out" '"continue":\s*true
 missing_contract_root="$(make_hook_plan_root missing-contract)"
 out="$(run_hook_with_root "$missing_contract_root" turn_complete.py turn_complete-full.json)"
 assert_match "turn_complete blocks missing completion contract" "$out" '"decision":\s*"block"'
-assert_match "turn_complete missing contract explains contract gap" "$out" 'Completion Claim Contract'
+assert_match "turn_complete missing contract explains contract gap" "$out" 'Completion Contract'
 
 gap_root="$(make_hook_plan_root gap)"
 out="$(run_hook_with_root "$gap_root" turn_complete.py turn_complete-overclaim-gap.json)"

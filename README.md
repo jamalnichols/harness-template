@@ -49,20 +49,7 @@ scripts/agent/security-gate.sh
 scripts/agent/smoke-browser.sh http://localhost:3000
 scripts/agent/smoke-mobile.sh
 scripts/agent/release-check.sh
-scripts/agent/telemetry-summary.py
 ```
-
-## Telemetry summary
-
-If LangSmith hook telemetry is enabled locally, summarize the latest matching Codex session with:
-
-```sh
-scripts/agent/telemetry-summary.py
-scripts/agent/telemetry-summary.py --session <session-id>
-scripts/agent/telemetry-summary.py --json
-```
-
-This reads `~/.codex/langsmith-spool/*.jsonl` only. It does not require LangSmith Cloud upload or an API key. In the default quiet-hook setup, future summaries may have less command-level detail because per-tool telemetry is disabled.
 
 ## Autonomy model
 

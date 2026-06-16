@@ -51,14 +51,31 @@ Read:
 Write:
 
 - `docs/agent/exec-plans/active/current.md` with the smallest verified slice
-  and its file-routing contract: required files to read, allowed files to edit,
-  required commands, docs that must be updated, and any skipped gates with
-  reasons
-- the active plan's Completion Claim Contract: intended claim, what would make
-  it false, claim boundary, required evidence, evidence collected, evidence
-  gap, and allowed final claim
+  and its Completion Contract
 - `feature_list.json` when the work maps to a tracked feature
 - `docs/agent/product-specs/` only when durable product behavior changes
+
+### Completion Contract schema
+
+`docs/agent/exec-plans/active/current.md` has one parseable
+`## Completion Contract` section. It is the source of truth for what the agent
+intends to claim, what would falsify that claim, what evidence is required, and
+which files/gates bound the work.
+
+Required fields:
+
+- `Intended claim`
+- `Falsifier`
+- `Required evidence`
+- `Evidence collected`
+- `Evidence gap`
+- `Allowed final claim`
+- `Files & gates`
+
+`Files & gates` must name required reads, allowed edits, commands run, and
+skipped gates with reasons. `Intended claim` and `Allowed final claim` stay
+separate so the release gate and Stop hook can force a narrower claim when
+evidence is missing.
 
 Do not edit broad architecture, decision, quality, or failure docs just because
 you opened them. Update them only when the rules below say to.
@@ -109,8 +126,8 @@ agent to name the boundary and keep the final claim within the evidence.
 Write:
 
 - final evidence in `docs/agent/exec-plans/active/current.md`
-- the final Completion Claim Contract values, especially `Evidence collected`,
-  `Evidence gap`, and `Allowed final claim`
+- the final Completion Contract values, especially `Evidence collected`,
+  `Evidence gap`, `Allowed final claim`, and `Files & gates`
 - `docs/agent/DECISIONS.md` only when the active plan says a durable decision changed
 - `docs/agent/QUALITY_EVIDENCE.md` only when risk or confidence materially changed
 - `PROGRESS.md` with what changed, what passed, caveats, and next steps
@@ -158,4 +175,4 @@ scripts/agent/context-pack.sh
 If two files seem relevant, prefer the narrowest one. The active plan is the
 current mission; durable docs are for facts future agents must preserve.
 For non-template work, release checks should fail if the active plan does not
-contain a filled file-routing contract and real verification evidence.
+contain a filled Completion Contract and real verification evidence.

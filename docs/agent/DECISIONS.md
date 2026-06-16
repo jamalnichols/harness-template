@@ -137,3 +137,22 @@ Do not update it for routine implementation details, temporary debugging notes, 
 - Template starter plans still warn instead of failing so the reusable harness remains copyable.
 
 **Related evidence**: `tests/agent/test_state_check.py`, `tests/hooks/run.sh`, `scripts/agent/state-check.py`, `.codex/hooks/turn_complete.py`.
+
+### 2026-06-16 — Merge completion contracts and trim the harness router
+
+**Context**: The harness had two overlapping active-plan contracts, repeated startup instructions, and a telemetry summary utility wired into core gates despite this template having no app project yet.
+
+**Decision**: Replace the File Routing Contract and Completion Claim Contract with one `## Completion Contract` schema: intended claim, falsifier, required evidence, evidence collected, evidence gap, allowed final claim, and files/gates. Keep `AGENTS.md` as a lean router, and remove `telemetry-summary.py` from the core harness.
+
+**Alternatives considered**:
+- Keep both contracts and only edit prose: safer mechanically, but leaves the duplicated ceremony in place.
+- Aggressively consolidate the whole `docs/agent` folder: bigger cleanup, but too much churn for this slice.
+- Keep telemetry summary as optional core infrastructure: useful historically, but not worth a 579-line script in a blank template.
+
+**Consequences**:
+- Non-template plans now use one parseable contract section; old two-section plans fail release checks instead of silently passing.
+- The Stop hook still blocks thin completion claims and overclaims with open evidence gaps.
+- The always-loaded router is much shorter; detailed lifecycle rules live in `docs/agent/README.md`.
+- Historical plans and decision entries keep their original names; this entry supersedes them for new work.
+
+**Related evidence**: `docs/plans/2026-06-16-001-refactor-harness-template-trim-plan.md`, `tests/agent/test_state_check.py`, `tests/hooks/run.sh`, `scripts/agent/release-check.sh`.

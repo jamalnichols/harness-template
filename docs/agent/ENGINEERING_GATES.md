@@ -35,19 +35,19 @@ No completion claim without fresh evidence from this turn, and no completion
 claim stronger than that evidence supports.
 
 Before saying work is done, fixed, passing, or ready, fill the active plan's
-Completion Claim Contract:
+Completion Contract:
 
 - intended claim
-- what would make it false
-- claim boundary
+- falsifier, including where the falsifier would show
 - required evidence
 - evidence collected
 - evidence gap
 - allowed final claim
+- files and gates: required reads, allowed edits, commands run, skipped gates
 
-The boundary is where the falsifier would show up from the user or operator's
-perspective. The harness should not try to hardcode every surface. It should
-force the agent to name the boundary, gather evidence there when possible, and
+The falsifier should name the boundary from the user or operator's perspective.
+The harness should not try to hardcode every surface. It should force the agent
+to name the boundary, gather evidence there when possible, and
 downgrade the final claim when evidence is missing.
 
 ## 4. Parallelism / worktree gate

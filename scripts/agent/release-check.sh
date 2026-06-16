@@ -22,7 +22,7 @@ if [[ -f "$PLAN" ]]; then
     warn "active execution plan still contains starter placeholders."
   fi
 
-  for required_section in 'Slice validation' 'File routing contract' 'Subagent plan' 'Decision log impact' 'Completion Claim Contract' 'Verification evidence required' 'Evidence log'; do
+  for required_section in 'Slice validation' 'Completion Contract' 'Subagent plan' 'Decision log impact' 'Evidence log'; do
     if grep -Eq "^## ${required_section}$" "$PLAN"; then
       echo "PASS: active plan includes ${required_section}"
     else

@@ -37,7 +37,7 @@ class StateCheckReleaseContractTests(unittest.TestCase):
         feature_list = {
             "schema_version": "1.0",
             "project": "state-check-test",
-            "last_updated": "2026-05-04",
+            "last_updated": "2026-06-16",
             "active_feature_id": "feature-001",
             "features": [
                 {
@@ -58,14 +58,14 @@ class StateCheckReleaseContractTests(unittest.TestCase):
         ]:
             (docs / rel).write_text("Filled harness document for tests.\n")
 
-    def custom_plan(self, extra_sections: str = "") -> str:
-        before_contract = """
+    def custom_plan(self, contract: str = "", *, plan_status: str = "passing") -> str:
+        before_contract = f"""
         # Active Execution Plan
 
-        Plan status: passing
+        Plan status: {plan_status}
         Feature ID: feature-001
         Product spec: not needed
-        Last updated: 2026-05-04
+        Last updated: 2026-06-16
 
         ## Slice validation
         Status: pass
@@ -102,11 +102,8 @@ class StateCheckReleaseContractTests(unittest.TestCase):
         """
 
         after_contract = """
-        ## Verification evidence required
-        - `python3 tests/agent/test_state_check.py`
-
         ## Evidence log
-        - 2026-05-04: fixture evidence exists.
+        - 2026-06-16: fixture evidence exists.
 
         ## Quality evidence update
         Required: no
@@ -114,117 +111,106 @@ class StateCheckReleaseContractTests(unittest.TestCase):
         """
         pieces = [
             textwrap.dedent(before_contract).lstrip(),
-            textwrap.dedent(extra_sections).strip(),
+            textwrap.dedent(contract).strip(),
             textwrap.dedent(after_contract).lstrip(),
         ]
         return "\n\n".join(piece for piece in pieces if piece)
 
-    def filled_contract(self) -> str:
+    def completion_contract(
+        self,
+        *,
+        intended: str = "State-check release enforcement is complete.",
+        falsifier: str = "Release checks pass despite missing claim evidence at the command boundary.",
+        required: str = "State-check regression tests pass.",
+        evidence: str = "`python3 tests/agent/test_state_check.py` passed in this fixture.",
+        gap: str = "none",
+        allowed: str = "State-check release enforcement is complete.",
+        files_gates: str = "Required reads: AGENTS.md. Allowed edits: scripts/agent/state-check.py. Commands run: python3 tests/agent/test_state_check.py. Skipped gates: Browser smoke, because this test has no app.",
+    ) -> str:
+        return f"""
+        ## Completion Contract
+        Intended claim: {intended}
+        Falsifier: {falsifier}
+        Required evidence: {required}
+        Evidence collected: {evidence}
+        Evidence gap: {gap}
+        Allowed final claim: {allowed}
+        Files & gates: {files_gates}
+        """
+
+    def old_two_contract_plan(self) -> str:
         return """
         ## File routing contract
         Required files to read before editing:
         - `AGENTS.md`
-        - `docs/agent/README.md`
         Allowed files to edit:
         - `scripts/agent/state-check.py`
-        - `tests/agent/test_state_check.py`
         Required commands to run:
         - `python3 tests/agent/test_state_check.py`
         Docs that must be updated:
         - `docs/agent/exec-plans/active/current.md`
-        - `PROGRESS.md`
         Gates not applicable, with reasons:
         - Browser smoke: not applicable because this test has no app.
-        """
 
-    def completion_claim_contract(
-        self,
-        *,
-        intended: str = "State-check release enforcement is complete.",
-        gap: str = "none",
-        allowed: str = "State-check release enforcement is complete.",
-    ) -> str:
-        return f"""
         ## Completion Claim Contract
-        Intended claim: {intended}
+        Intended claim: State-check release enforcement is complete.
         What would make this false: Release checks pass despite missing claim evidence.
         Claim boundary: `scripts/agent/state-check.py --release`.
         Required evidence: State-check regression tests pass.
         Evidence collected: `python3 tests/agent/test_state_check.py` passed in this fixture.
-        Evidence gap: {gap}
-        Allowed final claim: {allowed}
+        Evidence gap: none
+        Allowed final claim: State-check release enforcement is complete.
         """
 
-    def test_release_fails_custom_plan_missing_file_routing_contract(self) -> None:
+    def test_release_fails_old_two_section_plan_with_clear_missing_completion_contract(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            self.write_base_harness(root, self.custom_plan(self.completion_claim_contract()))
+            self.write_base_harness(root, self.custom_plan(self.old_two_contract_plan()))
 
             result = self.run_state_check(root)
 
             self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn("File routing contract", result.stderr)
+            self.assertIn("missing required section: Completion Contract", result.stderr)
 
-    def test_release_fails_custom_plan_with_unfilled_contract_placeholder(self) -> None:
+    def test_release_fails_custom_plan_with_unfilled_files_and_gates_placeholder(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.write_base_harness(
                 root,
-                self.custom_plan(
-                    """
-                    ## File routing contract
-                    Required files to read before editing:
-                    - [List files]
-                    Allowed files to edit:
-                    - `scripts/agent/state-check.py`
-                    Required commands to run:
-                    - `python3 tests/agent/test_state_check.py`
-                    Docs that must be updated:
-                    - `PROGRESS.md`
-                    Gates not applicable, with reasons:
-                    - Browser smoke: not applicable because this test has no app.
-                    """
-                ),
+                self.custom_plan(self.completion_contract(files_gates="[List files]")),
             )
 
             result = self.run_state_check(root)
 
             self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn("Required files to read before editing", result.stderr)
+            self.assertIn("Files & gates", result.stderr)
 
-    def test_release_passes_custom_plan_with_filled_contract(self) -> None:
+    def test_release_passes_custom_plan_with_filled_completion_contract(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            self.write_base_harness(
-                root,
-                self.custom_plan(self.filled_contract() + "\n" + self.completion_claim_contract()),
-            )
+            self.write_base_harness(root, self.custom_plan(self.completion_contract()))
 
             result = self.run_state_check(root)
 
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn("PASS: harness state check complete", result.stdout)
 
-    def test_release_fails_custom_plan_missing_completion_claim_contract(self) -> None:
+    def test_release_fails_custom_plan_missing_completion_contract(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            self.write_base_harness(root, self.custom_plan(self.filled_contract()))
+            self.write_base_harness(root, self.custom_plan(""))
 
             result = self.run_state_check(root)
 
             self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn("Completion Claim Contract", result.stderr)
+            self.assertIn("Completion Contract", result.stderr)
 
-    def test_release_fails_custom_plan_with_placeholder_completion_claim_contract(self) -> None:
+    def test_release_fails_custom_plan_with_placeholder_completion_contract(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.write_base_harness(
                 root,
-                self.custom_plan(
-                    self.filled_contract()
-                    + "\n"
-                    + self.completion_claim_contract(intended="[Claim]")
-                ),
+                self.custom_plan(self.completion_contract(intended="[Claim]")),
             )
 
             result = self.run_state_check(root)
@@ -232,13 +218,23 @@ class StateCheckReleaseContractTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn("Intended claim", result.stderr)
 
-    def test_release_passes_complete_claim_contract_with_no_gap(self) -> None:
+    def test_release_fails_passing_plan_with_empty_evidence_collected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.write_base_harness(
                 root,
-                self.custom_plan(self.filled_contract() + "\n" + self.completion_claim_contract()),
+                self.custom_plan(self.completion_contract(evidence="[Evidence collected]")),
             )
+
+            result = self.run_state_check(root)
+
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("Evidence collected", result.stderr)
+
+    def test_release_passes_complete_claim_contract_with_no_gap(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_base_harness(root, self.custom_plan(self.completion_contract()))
 
             result = self.run_state_check(root)
 
@@ -251,9 +247,7 @@ class StateCheckReleaseContractTests(unittest.TestCase):
             self.write_base_harness(
                 root,
                 self.custom_plan(
-                    self.filled_contract()
-                    + "\n"
-                    + self.completion_claim_contract(
+                    self.completion_contract(
                         intended="The live preview button is fixed.",
                         gap="Live wp-admin click was not verified.",
                         allowed="The live preview button is fixed.",
@@ -272,9 +266,7 @@ class StateCheckReleaseContractTests(unittest.TestCase):
             self.write_base_harness(
                 root,
                 self.custom_plan(
-                    self.filled_contract()
-                    + "\n"
-                    + self.completion_claim_contract(
+                    self.completion_contract(
                         intended="The live preview button is fixed.",
                         gap="Live wp-admin click was not verified.",
                         allowed="Local package built; live behavior not verified.",
@@ -301,17 +293,14 @@ class StateCheckReleaseContractTests(unittest.TestCase):
         Risk level: [low | medium | high]
         Notes: [Use `SLICE_VALIDATION.md`; pass means bounded enough to implement.]
 
-        ## File routing contract
-        Required files to read before editing:
-        - [Files Codex must inspect before editing.]
-        Allowed files to edit:
-        - [Files Codex may change for this slice.]
-        Required commands to run:
-        - [Commands that prove this slice works.]
-        Docs that must be updated:
-        - [Durable docs/evidence files that must change.]
-        Gates not applicable, with reasons:
-        - [Gate]: [Reason]
+        ## Completion Contract
+        Intended claim: [Claim the agent wants to make.]
+        Falsifier: [What would make the claim false, and where it would show.]
+        Required evidence: [Evidence needed before making the intended claim.]
+        Evidence collected: [Evidence collected this turn.]
+        Evidence gap: [Missing evidence, or none.]
+        Allowed final claim: [Strongest honest claim supported by evidence.]
+        Files & gates: [Required reads; allowed edits; commands run; skipped gates with reasons.]
 
         ## Subagent plan
         Use subagents: no
@@ -322,18 +311,6 @@ class StateCheckReleaseContractTests(unittest.TestCase):
         ## Decision log impact
         Decision update required: no
         Reason: [Update `DECISIONS.md` only when this creates durable product or technical direction.]
-
-        ## Completion Claim Contract
-        Intended claim: [Claim the agent wants to make.]
-        What would make this false: [Falsifier.]
-        Claim boundary: [Where the falsifier appears.]
-        Required evidence: [Evidence required.]
-        Evidence collected: [Evidence collected.]
-        Evidence gap: [Missing evidence, or none.]
-        Allowed final claim: [Strongest honest claim.]
-
-        ## Verification evidence required
-        - [Command, browser flow, simulator check, or manual evidence.]
 
         ## Evidence log
         - [Add dated command results, claim-boundary notes, or explicit non-applicable checks.]

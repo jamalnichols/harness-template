@@ -6,30 +6,20 @@ from pathlib import Path
 
 REQUIRED_PLAN_SECTIONS = (
     "Slice validation",
-    "File routing contract",
+    "Completion Contract",
     "Subagent plan",
     "Decision log impact",
-    "Completion Claim Contract",
-    "Verification evidence required",
     "Evidence log",
-)
-
-ROUTING_CONTRACT_FIELDS = (
-    "Required files to read before editing",
-    "Allowed files to edit",
-    "Required commands to run",
-    "Docs that must be updated",
-    "Gates not applicable, with reasons",
 )
 
 COMPLETION_CONTRACT_FIELDS = (
     "Intended claim",
-    "What would make this false",
-    "Claim boundary",
+    "Falsifier",
     "Required evidence",
     "Evidence collected",
     "Evidence gap",
     "Allowed final claim",
+    "Files & gates",
 )
 
 PLACEHOLDER_PATTERNS = (
@@ -155,21 +145,9 @@ def allowed_claim_is_narrower(intended: str, allowed: str) -> bool:
     return any(marker in allowed_lower for marker in downgrade_markers)
 
 
-def routing_contract_errors(plan_text: str) -> list[str]:
+def completion_contract_errors(plan_text: str, plan_status: str) -> list[str]:
     errors: list[str] = []
-    contract = section_body(plan_text, "File routing contract")
-    if not contract:
-        return []
-    for field in ROUTING_CONTRACT_FIELDS:
-        body = field_body(contract, field, ROUTING_CONTRACT_FIELDS)
-        if not has_real_contract_content(body):
-            errors.append(f"active execution plan File routing contract has no real content for: {field}")
-    return errors
-
-
-def completion_claim_contract_errors(plan_text: str, plan_status: str) -> list[str]:
-    errors: list[str] = []
-    contract = section_body(plan_text, "Completion Claim Contract")
+    contract = section_body(plan_text, "Completion Contract")
     if not contract:
         return []
 
@@ -178,7 +156,7 @@ def completion_claim_contract_errors(plan_text: str, plan_status: str) -> list[s
         body = field_body(contract, field, COMPLETION_CONTRACT_FIELDS)
         fields[field] = body
         if not has_real_contract_content(body, allow_none=(field == "Evidence gap")):
-            errors.append(f"active execution plan Completion Claim Contract has no real content for: {field}")
+            errors.append(f"active execution plan Completion Contract has no real content for: {field}")
 
     status = plan_status.lower().strip()
     if status in {"passing", "complete", "done", "ready"}:
@@ -187,12 +165,12 @@ def completion_claim_contract_errors(plan_text: str, plan_status: str) -> list[s
         gap = fields.get("Evidence gap", "")
         intended = fields.get("Intended claim", "")
         if not has_real_contract_content(evidence):
-            errors.append("active execution plan is marked complete/passing but Completion Claim Contract Evidence collected has no real evidence")
+            errors.append("active execution plan is marked complete/passing but Completion Contract Evidence collected has no real evidence")
         if not has_real_contract_content(allowed):
-            errors.append("active execution plan is marked complete/passing but Completion Claim Contract Allowed final claim has no real content")
+            errors.append("active execution plan is marked complete/passing but Completion Contract Allowed final claim has no real content")
         if has_real_contract_content(gap, allow_none=True) and not is_none_gap(gap):
             if not allowed_claim_is_narrower(intended, allowed):
-                errors.append("active execution plan Completion Claim Contract Evidence gap is open, so Allowed final claim must be explicitly narrower than Intended claim")
+                errors.append("active execution plan Completion Contract Evidence gap is open, so Allowed final claim must be explicitly narrower than Intended claim")
     return errors
 
 
@@ -282,8 +260,7 @@ def main() -> int:
         elif re.search(r"^Status:\s*needs_refinement\b", slice_text, re.MULTILINE | re.IGNORECASE):
             warnings.append("active execution plan slice validation still needs refinement")
         if args.release and not plan_is_template:
-            errors.extend(routing_contract_errors(plan_text))
-            errors.extend(completion_claim_contract_errors(plan_text, plan.get("plan_status", "")))
+            errors.extend(completion_contract_errors(plan_text, plan.get("plan_status", "")))
 
     plan_feature = plan.get("feature_id") if plan else None
     if active_id and plan_feature and plan_feature not in {"not tracked", "none", "n/a"} and active_id != plan_feature:

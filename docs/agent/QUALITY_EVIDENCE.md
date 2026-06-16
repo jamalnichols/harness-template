@@ -99,3 +99,11 @@ Confidence must be demoted or marked with a known gap when any of these occur:
 - Evidence added: `python3 tests/agent/test_state_check.py` covers missing contracts, placeholder contract fields, no-gap success, evidence-gap overclaim failure, and narrowed-claim success. `tests/hooks/run.sh` covers thin completion blocking, missing-contract blocking, overclaim-with-gap blocking, and honest downgraded-claim passing.
 - Gaps closed: Agents can no longer pass the harness by running adjacent checks while omitting the boundary evidence/allowed-claim contract.
 - Gaps opened: The narrower-claim check is intentionally heuristic and text-based; agents still need to write clear allowed final claims rather than relying on semantic inference.
+
+### 2026-06-16 merged Completion Contract and lean router
+
+- Changed: Replaced the two active-plan contracts with one Completion Contract and reduced `AGENTS.md` to a lean lifecycle router.
+- Evidence added: State-check and Stop-hook regression tests cover the new schema, old-schema rejection, placeholder fields, no-gap success, open-gap narrowing, and honest/dishonest final claims.
+- Gaps closed: The harness no longer repeats the file-routing and claim-evidence contract in separate sections.
+- Gaps opened: Existing non-template plans written against the old two-section schema need manual migration if reused.
+- Follow-up: Revisit risk-tiered ceremony only if the merged contract remains too heavy for small slices.

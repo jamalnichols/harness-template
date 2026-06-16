@@ -18,12 +18,12 @@ COMPLETION_CLAIMS = (
 
 COMPLETION_CONTRACT_FIELDS = (
     "Intended claim",
-    "What would make this false",
-    "Claim boundary",
+    "Falsifier",
     "Required evidence",
     "Evidence collected",
     "Evidence gap",
     "Allowed final claim",
+    "Files & gates",
 )
 
 PLACEHOLDER_BRACKET_RE = re.compile(r"\[[A-Za-z][^\]\n]{2,80}\](?!\()")
@@ -85,12 +85,12 @@ def normalize_claim(value: str) -> str:
 def load_completion_contract(root: Path) -> tuple[dict[str, str], list[str]]:
     plan_path = root / "docs/agent/exec-plans/active/current.md"
     if not plan_path.exists():
-        return {}, ["active execution plan is missing, so the Completion Claim Contract cannot be checked"]
+        return {}, ["active execution plan is missing, so the Completion Contract cannot be checked"]
 
     plan_text = plan_path.read_text()
-    contract = section_body(plan_text, "Completion Claim Contract")
+    contract = section_body(plan_text, "Completion Contract")
     if not contract:
-        return {}, ["active execution plan missing required section: Completion Claim Contract"]
+        return {}, ["active execution plan missing required section: Completion Contract"]
 
     fields: dict[str, str] = {}
     errors: list[str] = []
@@ -98,7 +98,7 @@ def load_completion_contract(root: Path) -> tuple[dict[str, str], list[str]]:
         body = field_body(contract, field)
         fields[field] = body
         if not has_real_contract_content(body, allow_none=(field == "Evidence gap")):
-            errors.append(f"Completion Claim Contract has no real content for: {field}")
+            errors.append(f"Completion Contract has no real content for: {field}")
     return fields, errors
 
 def message_communicates_downgrade(message: str, allowed_claim: str, evidence_gap: str) -> bool:
@@ -140,7 +140,7 @@ def main() -> int:
     root = Path(os.environ.get("HARNESS_ROOT") or os.getcwd()).resolve()
     contract, contract_errors = load_completion_contract(root)
     if contract_errors:
-        return block("Before making a completion/fix/ready claim, fill the active plan Completion Claim Contract. " + "; ".join(contract_errors) + ".")
+        return block("Before making a completion/fix/ready claim, fill the active plan Completion Contract. " + "; ".join(contract_errors) + ".")
 
     evidence_gap = contract.get("Evidence gap", "")
     if not is_none_gap(evidence_gap):
