@@ -472,3 +472,36 @@ Assess whether the harness template is still current and worth using, with speci
 
 ### Next steps
 - If revising the template, create one bounded cleanup plan that preserves the enforced gates but trims default startup/read/update requirements.
+
+## 2026-06-16 — Planned modular harness-template update
+
+### Goal
+Use `ce-plan` to create a durable implementation plan for trimming the harness template into a smaller core with optional capability packs.
+
+### Starting checks
+- Progress notes read: yes, reviewed `PROGRESS.md`.
+- Recent git log checked: yes, latest local commit was `13858c2 Record harness skills review`; local `main` was two commits ahead of `origin/main`.
+- Dev-server smoke test: not applicable; `scripts/agent/start-session.sh` found no package/app markers and no configured startup command.
+- Current branch/status: `main`; pre-existing local `.codex/config.toml` change (`max_threads` 3 -> 6) remains unstaged and unrelated.
+- Subagents evaluated/used: evaluated; not used because current Codex subagent tooling requires explicit user authorization for delegation, and this planning task was tractable in the parent agent.
+
+### Completed
+- Loaded `ce-plan` plus the markdown rendering, plan section, synthesis, and handoff references.
+- Ran `scripts/agent/start-session.sh`; preflight, hook fixtures, telemetry-summary tests, state-check tests, and security fallback checks passed with expected starter-template/no-app warnings.
+- Reviewed the current router, lifecycle docs, release/state checks, hook, pack candidates, and prior review notes.
+- Created `docs/plans/2026-06-16-001-refactor-modular-harness-template-plan.md` with requirements, key technical decisions, a core/pack architecture sketch, implementation units, risks, and sources.
+
+### Validation status
+- PASS: `scripts/agent/start-session.sh` completed.
+- PASS: plan audit confirmed frontmatter, R/U IDs, no local absolute paths, markdown-only body, and a mermaid high-level design.
+- PASS: `scripts/agent/release-check.sh` completed after plan/progress updates, with expected starter-template/no-app/gitleaks warnings.
+- PASS: `git diff --check`.
+- WARN: Formal `ce-doc-review mode:headless` was not invoked as a separate skill run; the plan received a direct self-review and mechanical audit.
+
+### Notes / gotchas
+- The plan intentionally keeps the Completion Claim Contract and Stop hook in core.
+- The implementation should preserve the unrelated local `.codex/config.toml` change unless the user explicitly wants it committed or reverted.
+- The active execution plan remains the reusable starter template; this planning artifact lives in `docs/plans/` for the future implementation pass.
+
+### Next steps
+- Review the plan and then start the implementation with `ce-work` or a normal implementation pass.
