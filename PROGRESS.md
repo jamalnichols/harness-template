@@ -439,3 +439,36 @@ Review two external Codex guidance documents from `/Users/user/Documents/Codex/2
 
 ### Next steps
 - If these docs should be brought into the repo, add a narrow follow-up slice that creates a concise `docs/agent` reference/onboarding guide and links it from the lifecycle router without bloating `AGENTS.md`.
+
+## 2026-06-16 — Reviewed harness template against current skills guidance
+
+### Goal
+Assess whether the harness template is still current and worth using, with special attention to whether it is overengineered for reliable LLM use.
+
+### Starting checks
+- Progress notes read: yes, reviewed `PROGRESS.md`.
+- Recent git log checked: yes, latest local commit was `5508828 Record external Codex docs review`; local `main` is one commit ahead of `origin/main`.
+- Dev-server smoke test: not applicable; `scripts/agent/start-session.sh` found no package/app markers and no configured startup command.
+- Current branch/status: `main`; pre-existing local `.codex/config.toml` change (`max_threads` 3 -> 6) remains unstaged and unrelated.
+- Subagents evaluated/used: evaluated; not used because the user asked for a review, not delegated subagent work, and current tool guidance only permits spawning subagents when explicitly requested.
+
+### Completed
+- Loaded the requested local skills: `ce-debug`, `skill-creator`, `ce-code-review`, `superpowers:writing-skills`, plus required `superpowers:test-driven-development` background.
+- Checked current primary documentation for Codex skills, AGENTS.md, skill evals, OpenAI API skills, the Agent Skills spec, and Anthropic Agent Skills guidance.
+- Ran `scripts/agent/start-session.sh`; preflight, hook fixtures, state-check tests, telemetry-summary tests, and security fallback checks passed with expected template/no-app warnings.
+- Inspected `AGENTS.md`, `docs/agent/README.md`, `feature_list.json`, active plan template, reliability/release/quality/decision docs, hooks, state-check/release scripts, tests, and repo-local custom agents.
+
+### Validation status
+- PASS: `scripts/agent/start-session.sh` completed.
+- PASS: `git fetch --tags origin` completed; local `main` is ahead of `origin/main` by one commit and behind by zero.
+- WARN: The harness is current in its use of AGENTS.md, progressive disclosure, explicit gates, and eval-oriented skill guidance, but it is too heavy as a default template for every repo.
+- WARN: Current Codex docs emphasize concise, one-job skills/workflows; the harness should remain a repo template/control plane, not be converted into one large skill.
+- WARN: Official OpenAI materials still have some path drift around `.codex/skills` vs `.agents/skills`; current Codex customization/docs pages favor `.agents/skills`, while this local environment supports both roots.
+
+### Notes / gotchas
+- The core useful part is the small router plus scripts: `AGENTS.md`, `docs/agent/README.md`, `start-session`, `test/security/release` gates, active plan, and the completion-claim backstop.
+- The risky part is the number of mandatory-seeming docs and role agents. Too many advisory rules are easy for an LLM to ignore unless a script or hook enforces them.
+- Best next direction is a smaller “core harness” with optional packs for product/spec planning, subagents, security, mobile/browser QA, and skill/eval work.
+
+### Next steps
+- If revising the template, create one bounded cleanup plan that preserves the enforced gates but trims default startup/read/update requirements.
