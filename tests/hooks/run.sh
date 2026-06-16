@@ -114,6 +114,33 @@ Allowed final claim: Implemented the empty state and it is ready for review.
 Files & gates: Required reads: hook fixture. Allowed edits: .codex/hooks/turn_complete.py. Commands run: tests/hooks/run.sh. Skipped gates: none.
 MD
       ;;
+    template)
+      cat > "$tmp/docs/agent/exec-plans/active/current.md" <<'MD'
+# Active Execution Plan
+
+Plan status: template
+Feature ID: not tracked
+Product spec: not needed
+Last updated: YYYY-MM-DD
+
+## Slice validation
+Status: template
+Risk level: [low | medium | high]
+Notes: [Use `SLICE_VALIDATION.md`; pass means bounded enough to implement.]
+
+## Completion Contract
+Intended claim: [What the agent wants to say at the end.]
+Falsifier: [What would make that claim false, and where it would show.]
+Required evidence: [Evidence needed before making the intended claim.]
+Evidence collected: [Evidence gathered this turn.]
+Evidence gap: [Missing evidence, or none.]
+Allowed final claim: [Strongest honest claim supported by the evidence.]
+Files & gates: [Required reads; allowed edits; commands run; skipped gates with reasons.]
+
+## Evidence log
+- [Add dated command results, claim-boundary notes, or explicit non-applicable checks.]
+MD
+      ;;
     *)
       echo "unknown hook plan root mode: $mode" >&2
       exit 1
@@ -146,6 +173,10 @@ assert_match "turn_complete blocks thin completion" "$out" '"decision":\s*"block
 no_gap_root="$(make_hook_plan_root no-gap)"
 out="$(run_hook_with_root "$no_gap_root" turn_complete.py turn_complete-full.json)"
 assert_match "turn_complete passes full completion" "$out" '"continue":\s*true'
+
+template_root="$(make_hook_plan_root template)"
+out="$(run_hook_with_root "$template_root" turn_complete.py turn_complete-full.json)"
+assert_match "turn_complete allows completion summary after active plan reset to template" "$out" '"continue":\s*true'
 
 out="$(run_hook turn_complete.py turn_complete-non-claim.json)"
 assert_match "turn_complete passes non-claim message" "$out" '"continue":\s*true'

@@ -545,3 +545,38 @@ Implement `docs/plans/2026-06-16-001-refactor-harness-template-trim-plan.md`: me
 
 ### Next steps
 - If the merged Completion Contract still feels heavy in real projects, revisit the deferred risk-tiered ceremony idea from the plan.
+
+## 2026-06-16 — Fixed Stop-hook reset-template contract false block
+
+### Goal
+Fix the Stop hook regression where a verified slice reset `docs/agent/exec-plans/active/current.md` to the starter template, then the hook blocked the final summary because the template Completion Contract fields were placeholders.
+
+### Starting checks
+- Progress notes read: yes.
+- Recent git log checked: yes; latest commit was `83492db refactor: trim harness template contracts`.
+- Dev-server smoke test: not applicable; this harness-template repo has no package/app markers or configured start command.
+- Current branch/status: `codex/trim-harness-template`; preserved the pre-existing unrelated `.codex/config.toml` modification.
+- Subagents evaluated/used: not used; this was a narrow hook regression.
+
+### Completed
+- Added a hook fixture path for `Plan status: template` with placeholder Completion Contract fields.
+- Confirmed the regression failed before the hook change: full completion-style summaries were blocked after active-plan reset.
+- Updated `.codex/hooks/turn_complete.py` so `Plan status: template` skips contract-field enforcement while preserving thin-summary blocking and non-template contract enforcement.
+
+### Validation status
+- PASS: RED observed with `bash tests/hooks/run.sh` before the hook change.
+- PASS: `bash tests/hooks/run.sh` — 12 passed, 0 failed.
+- PASS: `python3 tests/agent/test_state_check.py` — 10 tests OK.
+- PASS: `bash scripts/agent/test-gate.sh`.
+- PASS: `bash scripts/agent/preflight.sh` with expected starter-template/no-app warnings.
+- PASS: `bash scripts/agent/security-gate.sh` with fallback scan and expected no-package warning.
+- PASS: `bash scripts/agent/release-check.sh` with expected starter-template/no-app warnings.
+- PASS: `git diff --check`.
+
+### Notes / gotchas
+- The hook still blocks thin completion-style messages before it checks the active plan.
+- The hook still requires a real Completion Contract for non-template active plans.
+- `feature_list.json` and the active plan remain in reusable-template state; this hotfix was not tracked as a product feature.
+
+### Next steps
+- None for this hook regression.

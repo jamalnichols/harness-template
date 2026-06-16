@@ -28,6 +28,7 @@ COMPLETION_CONTRACT_FIELDS = (
 
 PLACEHOLDER_BRACKET_RE = re.compile(r"\[[A-Za-z][^\]\n]{2,80}\](?!\()")
 PLACEHOLDER_DATE_RE = re.compile(r"\bYYYY-MM-DD\b")
+PLAN_STATUS_TEMPLATE_RE = re.compile(r"^Plan status:\s*template\s*$", re.MULTILINE | re.IGNORECASE)
 
 def claims_completion(message: str) -> bool:
     message = message.lower()
@@ -88,6 +89,9 @@ def load_completion_contract(root: Path) -> tuple[dict[str, str], list[str]]:
         return {}, ["active execution plan is missing, so the Completion Contract cannot be checked"]
 
     plan_text = plan_path.read_text()
+    if PLAN_STATUS_TEMPLATE_RE.search(plan_text):
+        return {"Evidence gap": "none"}, []
+
     contract = section_body(plan_text, "Completion Contract")
     if not contract:
         return {}, ["active execution plan missing required section: Completion Contract"]
