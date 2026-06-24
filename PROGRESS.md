@@ -580,3 +580,38 @@ Fix the Stop hook regression where a verified slice reset `docs/agent/exec-plans
 
 ### Next steps
 - None for this hook regression.
+
+## 2026-06-24 — Built Jamal knowledge profile and corrected founder opportunity analysis
+
+### Goal
+Review Jamal-facing public surfaces, ChristianPure/Halo, local Codex memory/log evidence, and current market sources; then identify the strongest problems Jamal can solve as a solo designer-builder with reachable paying audiences.
+
+### Starting checks
+- Progress notes read: yes.
+- Recent git log checked: yes; latest commit was `efdf898 fix: allow stop hook after template reset`.
+- Dev-server smoke test: not applicable; this harness-template repo has no package/app markers or configured start command.
+- Startup lifecycle check: `scripts/agent/start-session.sh` passed with expected no-app/no-package/starter-template warnings.
+- Current branch/status: preserved the pre-existing unrelated `.codex/config.toml` modification.
+
+### Completed
+- Created the Step 1 plan: `docs/plans/2026-06-24-001-research-user-knowledge-profile-plan.md`.
+- Created the Step 1 knowledge profile: `docs/research/user-profile/2026-06-24-jamal-nichols-knowledge-profile.md`.
+- Created the Step 2 plan: `docs/plans/2026-06-24-002-evaluate-founder-opportunity-challenges-plan.md`.
+- Discarded the first Step 2 teammode synthesis after the user flagged insufficient thinking effort.
+- Reran Step 2 through corrected xhigh team research lanes and copied the verified supporting memos into `docs/research/user-profile/supporting/`.
+- Created the corrected final Step 2 synthesis: `docs/research/user-profile/2026-06-24-founder-opportunity-challenges.md`.
+
+### Validation status
+- PASS: `git diff --check`.
+- PASS: `scripts/agent/preflight.sh` with expected starter-template/no-app warnings.
+- PASS: `scripts/agent/test-gate.sh` with expected no-package/no-pytest skips.
+- PASS: `scripts/agent/security-gate.sh` with fallback secret scan and expected no-package warning.
+- FAIL/CAVEAT: `scripts/agent/release-check.sh` still fails because the reusable template docs `docs/agent/PRODUCT_BRIEF.md`, `docs/agent/ARCHITECTURE.md`, `docs/agent/RELIABILITY.md`, and `docs/agent/DECISIONS.md` contain pre-existing starter placeholders. This was not part of the research slice and was left unchanged.
+
+### Notes / gotchas
+- The final recommendation is service-first: validate paid demand before building platforms, plugins, or broad apps.
+- Top ranked problems: AI prototype-to-shipping reliability sprint, Halo/ChristianPure bedtime discipleship challenge, and multilingual WordPress content integrity audits.
+- Public market/pricing sources were treated as current on 2026-06-24, but should be refreshed before quoting on a sales page.
+
+### Next steps
+- If acting on the analysis, run the two recommended 30-day paid tests first: AI prototype rescue and 7-night Halo/ChristianPure bedtime challenge. Keep multilingual content integrity audits as the third test or B2B fallback.
