@@ -14,7 +14,7 @@ Notes: Knowledge-work slice. No app code changes intended. Risk is mainly privac
 The user wants an evidence-grounded picture of their capabilities and constraints, then a serious opportunity analysis for problems they can solve as a solo product designer-builder with reachable paying audiences.
 
 ## Desired behavior
-Produce durable research artifacts: first a detailed knowledge profile, then a prioritized list of problems-to-solve with audience reach, willingness-to-pay logic, solo-builder fit, and caveats.
+Produce durable research artifacts: first a detailed knowledge profile, then a prioritized list of problems-to-solve with audience reach, willingness-to-pay logic, solo-builder fit, and caveats. After user rejection of the first final synthesis, correct the Step 2 artifact so current Jamal products are treated as capability proof, not as the opportunity boundary.
 
 ## Scope
 
@@ -40,8 +40,8 @@ Intended claim: Step 1 and Step 2 artifacts were created from public web evidenc
 Falsifier: The artifacts lack cited sources, skip either requested step, silently use stale/unsupported claims as facts, modify unrelated files, or hide repository gate failures/caveats.
 Required evidence: Plan files for both steps; saved Step 1 profile; saved Step 2 opportunity analysis; supporting corrected xhigh memos; web source list; memory/log source list; `git diff --check`; harness gates where applicable; `git status --short` showing only intended tracked changes plus pre-existing `.codex/config.toml` if still present.
 Evidence collected: Startup checks passed with expected no-app/no-package/starter-template warnings; `scripts/agent/start-session.sh` ran; recent git log checked; memory registry and selected rollout summaries inspected; Step 1 plan written; Step 1 profile written; Step 2 plan written; initial teammode pass used insufficient thinking effort and was discarded; lower-effort Step 2 artifact was removed; corrected xhigh team pass completed with A/B/C memos; final Step 2 opportunity artifact written; supporting xhigh memos copied into durable research docs.
-Evidence gap: Release-check remains blocked by pre-existing starter-placeholder docs outside this research slice; commit pending.
-Allowed final claim: May claim only that the artifacts are evidence-grounded research outputs with explicit caveats, not that every public fact about the user or every market opportunity was exhaustively discovered.
+Evidence gap: Release-check remains blocked by pre-existing starter-placeholder docs outside this research slice; correction commit pending.
+Allowed final claim: May claim only that the corrected artifacts are evidence-grounded research outputs with explicit caveats, and that the final Step 2 ranking was revised to think beyond Jamal's current product stack.
 Files & gates: Read `PROGRESS.md`, recent git log, `docs/agent/README.md`, `feature_list.json`, active plan, skill files/references, MEMORY.md, selected rollout summaries, public websites/search results. Write only scoped docs above. Ran `scripts/agent/start-session.sh`, final `git diff --check`, `scripts/agent/preflight.sh`, `scripts/agent/test-gate.sh`, `scripts/agent/security-gate.sh`, and `scripts/agent/release-check.sh`.
 
 ## Subagent plan
@@ -76,6 +76,8 @@ Reason: This produces research artifacts, not a durable harness architecture dec
 - 2026-06-24: Archived/deleted temporary teammode state after copying supporting memos into durable research docs.
 - 2026-06-24: Final validation ran: `git diff --check`, `scripts/agent/preflight.sh`, `scripts/agent/test-gate.sh`, and `scripts/agent/security-gate.sh` passed; `scripts/agent/release-check.sh` failed only on pre-existing starter placeholders in `docs/agent/PRODUCT_BRIEF.md`, `docs/agent/ARCHITECTURE.md`, `docs/agent/RELIABILITY.md`, and `docs/agent/DECISIONS.md`.
 - 2026-06-24: Updated `PROGRESS.md` with completed artifacts, validation status, caveats, and next steps.
+- 2026-06-24: User rejected the first final Step 2 synthesis as too anchored to current capabilities/product stack. Replaced `docs/research/user-profile/2026-06-24-founder-opportunity-challenges.md` with an outside-the-box correction focused on broader paid problems: AI-era hiring signal repair, B2B SaaS activation surgery, EAA/accessibility readiness, fractional AI design leadership, demo-to-deal narrative sprints, AI-proof career/portfolio work, trust UX, and cross-cultural market-entry UX.
+- 2026-06-24: Correction validation ran: `git diff --check`, `scripts/agent/preflight.sh`, `scripts/agent/test-gate.sh`, and `scripts/agent/security-gate.sh` passed; `scripts/agent/release-check.sh` failed only on the same pre-existing starter placeholders outside this correction.
 
 ## Quality evidence update
 Required: no

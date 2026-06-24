@@ -615,3 +615,24 @@ Review Jamal-facing public surfaces, ChristianPure/Halo, local Codex memory/log 
 
 ### Next steps
 - If acting on the analysis, run the two recommended 30-day paid tests first: AI prototype rescue and 7-night Halo/ChristianPure bedtime challenge. Keep multilingual content integrity audits as the third test or B2B fallback.
+
+## 2026-06-24 — Corrected opportunity analysis to think beyond current product stack
+
+### Goal
+Repair the Step 2 opportunity analysis after user feedback that the prior synthesis overfit to ChristianPure, Halo, WordPress, and harness-template instead of using those as capability proof only.
+
+### Completed
+- Replaced `docs/research/user-profile/2026-06-24-founder-opportunity-challenges.md` with an outside-the-box correction.
+- Re-ranked broader problem spaces around motivated buyers and paid urgency: AI-era hiring signal repair, B2B SaaS activation surgery, EAA/accessibility readiness, fractional AI design leadership, demo-to-deal narrative sprints, AI-proof career/portfolio work, trust UX, and cross-cultural market-entry UX.
+- Updated the active execution plan to record the correction and the reason for it.
+
+### Validation status
+- PASS: `git diff --check`.
+- PASS: `scripts/agent/preflight.sh` with expected starter-template/no-app warnings.
+- PASS: `scripts/agent/test-gate.sh` with expected no-package/no-pytest skips.
+- PASS: `scripts/agent/security-gate.sh` with fallback secret scan and expected no-package warning.
+- FAIL/CAVEAT: `scripts/agent/release-check.sh` still fails on the same pre-existing starter-placeholder docs outside this correction.
+
+### Notes / gotchas
+- The correction deliberately downgrades Halo/ChristianPure, WordPress/content integrity, and agent reliability as top answers unless private data later proves they should move back up.
+- Current products are now used as evidence of execution capability, not as the default opportunity frame.
